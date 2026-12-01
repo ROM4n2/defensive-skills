@@ -1,85 +1,81 @@
 ---
 name: dfs-exec
-description: "Use when executing a TDD plan with subagents."
+description: "Implement approved features or locked plans, write contract-first tests (TDD), or perform pure structural refactoring without changing external behavior; enforces mechanical gates and escalation-only parallel workers. NOT for requirements discovery or ADRs (use dfs-spec), pre-code repository planning (use dfs-plan), investigating unknown bugs or outages (use dfs-debug), or standalone code review (use dfs-review)."
 license: MIT
 metadata:
-  version: 0.3.0
+  version: 4.0.0
   platforms: linux, macos, windows
   hermes:
-    tags: [execution, subagents, adaptive-gear, maker-checker, tdd, orchestrator]
-    related_skills: [dfs-plan, dfs-tdd, dfs-review, dfs-team]
+    tags: [execution, tdd, refactoring, mechanical-gate, warm-loop, orchestration]
+    related_skills: [dfs-plan, dfs-review, dfs-debug]
+    mcp_tools: [context7]
 ---
-# DFS-EXEC: Adaptive Gear-Shifting Execution Engine
 
-Execute implementation plans (`implementation_plan.md` or `.vault-exec-ledger.json`) by dynamically matching defense rigor to task fragility across **Three Adaptive Gears (自适应三挡变速箱)**.
+# DFS-EXEC: Warm Milestone Engine, TDD, Pure Refactor & Escalation
 
-> **Detailed playbook**: this skill's long-form sections were moved to [`references/gear-playbook.md`](references/gear-playbook.md). Load it when you need the full procedure, the worked example, or the field evidence — the constraints above are self-sufficient without it.
+Execute locked contracts (Inline Contracts or `.dfs/ledger.json`) in a **warm single-agent prefix-cached loop**, enforcing test-first implementation, behavior-preserving refactoring, 0-token mechanical gates (`dfs-cli gate`), escalation-only parallel workers, and a terminal read-only `dfs-review`.
 
-## [NOTE] The Three-Gear Execution Model (Adaptive Tiering)
-
-Read the `[Tier]` tag from the task header in `implementation_plan.md`:
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│                        Task Header Inspection                          │
-└──────────────────────────────────┬─────────────────────────────────────┘
-                                   │
-         ┌─────────────────────────┼─────────────────────────┐
-         ▼                         ▼                         ▼
-   [Tier: 1-Light]          [Tier: 2-Standard]        [Tier: 3-Critical]
-   [NOTE] GEAR 1: Solo-Light     [NOTE] GEAR 2: Maker-Checker  [NOTE] GEAR 3: Critical-Swarm
-  ┌───────────────────────┐ ┌───────────────────────┐ ┌───────────────────────┐
-  │ • Single agent/inline │ │ • Implementer (TDD)   │ │ • Mandatory HITL gate │
-  │ • Physical receipt req│ │ • Reviewer subagent   │ │ • Multi-expert review │
-  │ • Skip Reviewer agent │ │ • Strict Maker-Checker│ │ • Mutation check probe│
-  │ • Batch commit allowed│ │ • Atomic git commit   │ │ • Dual-signed commit  │
-  └───────────────────────┘ └───────────────────────┘ └───────────────────────┘
+```text
+[Branch + Contract Lock] -> [Warm Loop: TDD / Pure Refactor] -> [dfs-cli gate]
+                                                                    |
+                   (exit 3: rework_count >= 2 or disjoint subtrees) +--> [references/orchestrate.md]
+                                                                    | (exit 0)
+                                                                    v
+                                          [Terminal dfs-review] -> [eval-pass + verify-stop]
 ```
 
----
+## [MUST] Inline Iron Laws (Non-Negotiable — Apply Even Before Loading Mode Refs)
 
-## [MUST] Isolation & Anti-Degradation Guardrails (HARD GATES)
-
-> **Two axes of isolation** — subagent isolation (which *thread* may edit) **and** VCS isolation (which *branch* the work lands on). Guarding one axis only lets the other leak.
-
-1. **Anti-Degradation Invariant**: Tier 2 and Tier 3 tasks **MUST NOT** be edited in the orchestrator thread without independent reviewer dispatch.
-2. **Subagent Orchestration & File-Occupancy Guard**: When dispatching Gear 2 Maker-Checker or Gear 3 Swarm subagents, apply `/dfs-orchestrate` to enforce exclusive per-file partitioning tables, test serialization (preventing DB/file race conditions), adversarial reviewer briefs (`dfs-orchestrate/templates/adversarial-reviewer-brief.md`), and Windows worktree cleanup.
-   - Builder brief: `templates/tdd-builder-prompt.md`; reviewer brief: `templates/reviewer-prompt.md`. Load the one matching the gear you are in — the full dispatch text for each gear is in [`references/gear-playbook.md`](references/gear-playbook.md).
-2. **Hard Escalation Trigger**: If a task tagged `[Tier: 1-Light]` touches production source code (any file inside the shipped package / application source tree), core test-gate or CI definition files (linters, quality gates, workflow definitions), or writes out-of-repo files, `/dfs-exec` **MUST automatically escalate it to Tier 2 or Tier 3**.
-3. **Physical Receipt Invariant**: Even in Tier 1 Solo Fast-Path, zero code shall be committed without authentic terminal proof (Exit 0 + assertion output).
-4. **VCS Isolation Invariant**: **Before Task 1**, `/dfs-exec` **MUST** run `git branch --show-current`. Implementation work MUST NOT be committed on `main`/`master`: create an isolated branch (`git checkout -b <type>/<slug>`) or route the run through `/dfs-pipeline` (isolated worktree). **Only two exceptions** may go straight to the main branch, both requiring explicit user authorization: **release** operations (version bump / tag / release notes) and **bookkeeping** (append-only `WORKMEMORY` events — no code, gate or test changes). The batch landing **MUST** end in a PR, never a direct push. *Why this gate exists*: a 9-commit implementation batch (production source + CI definitions) once shipped straight to `master` because the isolation rule lived **only** in `/dfs-pipeline` — a skill that run never invoked, so nothing on the executed path ever asked the question. **A rule that is not on the executed path does not exist.**
-
-> **Acceptance gates (MANDATORY)**: every gear must produce a physical receipt — exit code, assertion
-> output, and a before/after snapshot with output hash for the artifact it touched
-> (`dfs/references/acceptance-recipes.md` holds recipe A and the rest). The per-gear gate list
-> derived from field failures is in [`references/gear-playbook.md`](references/gear-playbook.md).
+1. **Branch Isolation**: Run `git branch --show-current` before the first edit. NEVER commit implementation work on `main`/`master` (only explicit user-authorized `release` or `docs-bookkeeping`). Use an isolated `<type>/<slug>` branch.
+2. **Contract Lock**: Lock `files_allow`, `Interfaces`, `Test List`, and `test_cmd`/`gate_cmd` before modifying source files. Track-3 high-risk surfaces (schema migrations, security/gate logic, irreversible external writes) require explicit human confirmation before edits.
+   - **No-Ledger Bootstrap Guard**: If `.dfs/ledger.json` is absent on entry, **never skip the ledger**: for a chat-approved single-milestone task, bootstrap it first with `dfs-cli ledger init --milestones M1 --branch <branch> --files-allow <csv> --test-cmd "<cmd>"` before the first edit; for multi-milestone work, stop and route to `dfs-plan`.
+   - **External SSOT Pre-Read**: If the locked plan/contract declares `reference_artifacts`, read those files in full BEFORE editing any dependent file (never implement from prose summaries alone).
+   - **Conditional Lazy Load**: Only when `reference_artifacts` includes visual/UI mockups (e.g., `.html` design files), load [references/ui-parity.md](references/ui-parity.md) before editing or gating UI milestones.
+3. **TDD (Contract-First)**: Lock failing contract tests and observe an initial RED baseline before implementing new or changed behavior. NEVER delete failing tests, weaken assertions, or insert skip markers (`@pytest.mark.skip`, `t.Skip()`). Run a targeted anti-fake-green probe on unexpected first-run green or the 4 high-risk classes + numeric SSOT ([references/tdd.md](references/tdd.md)).
+4. **Pure Refactor**: Verify the full test suite is GREEN with exact pass count `N` before AND after refactoring. NEVER add, delete, rename, or modify tests/assertions during a pure refactor, and NEVER mix behavioral changes or features into refactoring commits. Flatten conditionals into Guard Clauses (`<= 2` levels) ([references/refactor.md](references/refactor.md)).
+5. **Warm Loop & `dfs-cli gate`**: Execute sequential milestones in one warm thread to preserve prefix caching — never spawn micro-task subagents for sequential steps. Milestones remain `passes: false` (default-fail in `.dfs/ledger.json`) until `dfs-cli gate --milestone <id>` exits `0` (checking `files_allow`, `test_cmd`, and repo `gate_cmd`). Honor repo-local linters/`AGENTS.md` first; fall back to `~/.config/dfs/standards/<lang>.md` only for touched languages lacking local rules. Use `context7` when verifying unfamiliar library APIs.
+6. **Hard Escalation (`exit 3` or Disjoint Subtrees)**: When `dfs-cli gate --milestone <id>` returns **`exit 3`** (`rework_count >= 2`) OR work genuinely splits across `>= 2` disjoint file subtrees, **STOP** in-thread brute-forcing immediately and read [references/orchestrate.md](references/orchestrate.md) + [templates/tdd-builder-prompt.md](templates/tdd-builder-prompt.md). Context saturation, compaction, or session interruption is **not** a cascade trigger — resume in-thread from `.dfs/ledger.json` via `dfs-cli ledger resume`.
+7. **Terminal `dfs-review` & `dfs-cli verify-stop` Fallback**: Before PR/merge on production logic (`eval_required: true`), run **1** cold, strictly read-only Evaluator via `dfs-review` (handing it the `Test-Evidence Manifest` and gate status) and record `dfs-cli ledger eval-pass --milestone <id> --verdict PASS --commit <sha>`. On clients without automatic Stop hooks, execute `dfs-cli verify-stop` explicitly before finishing (`exit 2` blocks unverified dirty stops).
+8. **Sealed Ledger Rule**: A completed ledger (`N/N passed`) is sealed; multi-file follow-ups on the same branch MUST re-enter `dfs-plan` to lock a delta contract before editing, or close the ledger with `dfs-cli ledger close` once reviewed. A post-seal delta contract starts with `dfs-cli ledger init` to create a fresh `.dfs/ledger.json`, preserving the prior sealed ledger intact in `.dfs/archive/`; never use scripts to hand-edit `.dfs/ledger.json` or `.dfs/contract.json` to append milestones.
 
 ---
 
-## State Ledger CLI Integration
-From the `dfs-exec` Skill directory, require `scripts/vault_exec_state.py`. If it is missing, stop with `[ERROR] dfs-exec is missing its bundled Ledger CLI; do not fall back.`
+## Mode Reference Routing
 
-- Initialize Ledger: `python scripts/vault_exec_state.py init --plan-file implementation_plan.md`
-- Start Task: `python scripts/vault_exec_state.py start-task --task-id Task-1`
-- Complete Task: `python scripts/vault_exec_state.py complete-task --task-id Task-1 --commit <hash> --reviewer <PASS|SELF-VERIFIED>`
-- Resume from Breakpoint: `python scripts/vault_exec_state.py resume`
-- Inspect Pipeline Status: `python scripts/vault_exec_state.py status`
+| Work Mode | Load On Demand |
+|---|---|
+| Contract-first TDD, dead-test guards, quantity bounds, tiered runners, Acceptance Recipes A–E | [references/tdd.md](references/tdd.md) |
+| Pure structural refactoring, deletion test, seam-first splitting, post-move mock reachability | [references/refactor.md](references/refactor.md) |
+| `exit 3` 2-fail escalation or `>= 2` disjoint parallel subtrees, worktree merge & pitfalls | [references/orchestrate.md](references/orchestrate.md) + [templates/tdd-builder-prompt.md](templates/tdd-builder-prompt.md) |
+
+---
+
+## Ledger & Gate CLI (`dfs-cli` over `.dfs/ledger.json`)
+
+- Initialize: `dfs-cli ledger init --spec-json contract.json` (or `--milestones M1 --branch <b...> --files-allow ... --test-cmd "..." --gate-cmd "..."`)
+- Start / Amend / Pause / Resume / Status: `dfs-cli ledger start|pause|resume|status`; amend with `dfs-cli ledger amend-scope --milestone <id> --add-files a,b`.
+- Run 0-token gate: `dfs-cli gate --milestone <id>` (`0` pass, `1` gate/scope failure, `2` CLI/ledger error, **`3` escalation trigger at `rework_count >= 2`**)
+- Record Evaluator pass: `dfs-cli ledger eval-pass --milestone <id> --verdict PASS --commit <sha>`
+- Final stop check (hook or manual fallback): `dfs-cli verify-stop` (`0` clean/passed, `2` unverified dirty stop)
 
 ---
 
 ## [ANTI] Common Rationalizations & Anti-Patterns
 
-| Agent Rationalization | Real Hazard | Defensive Guard (MUST) |
+| Rationalization | Real Hazard | Defensive Guard (MUST) |
 |---|---|---|
-| *"Tier 2 logic task is small, so I will run it in Gear 1 solo mode."* | **Bypassing Maker-Checker**: Logic bugs slip past without adversarial audit. | Core logic tasks MUST run in Gear 2 with independent Reviewer subagent. |
-| *"Tier 1 task does not need verification receipts because it is just docs."* | **Broken Links & Stale Dates**: Unverified edits fail repository pre-commit quality gates. | Gear 1 tasks MUST execute checkable commands (grep / strict check) before commit. |
-| *"Reviewer found an issue in Tier 2, orchestrator will patch it directly."* | **Boundary Violation**: Violates maker-checker context isolation. | Re-dispatch defect list to implementer subagent; re-verify with reviewer. |
-| *"Tests are green and the command exited 0, so the task is accepted."* | **Green-Suite Blindness**: an exit code proves nothing crashed; it never proves the result is right. Blank charts, doubled counters, a refused slot reported as success, and silently dropped human labels all passed a green suite first. | Run the Acceptance Gates above: known-defect-class questions, real-data snapshot / kill-resume / visual recipes, human-artifact safety, and one physically re-done probe. |
-| *"The child described its mutation verification, that counts as evidence."* | **Self-Report Laundering**: the description is the child's claim about its own work. | Re-execute one mutation in the parent tree and quote the failing assertion verbatim before signing off. |
+| *"I'll spawn a fresh builder + reviewer for every 20-line step."* | 10x prefix-cache thrashing and lost context. | Run cohesive milestones in one warm thread; audit once at milestone/PR via `dfs-review`. |
+| *"Tests passed (`exit 0`), so I can skip `dfs-cli gate` and acceptance checks."* | Green-suite blindness misses scope creep and SSOT drift. | Require `dfs-cli gate` (`exit 0`), applicable Acceptance Recipes A–E, and `eval-pass`. |
+| *"The same milestone failed twice; let me try one more quick hack in-thread."* | Context-rot spin loop drains budget repeating dead hypotheses. | `dfs-cli gate` `exit 3` (`rework_count >= 2`) is a hard stop: read `references/orchestrate.md`. |
+| *"The test failed, so I'll weaken the assertion or add a skip marker."* | Reward hacking masks real regressions. | Zero tolerance for assertion weakening or newly skipped tests; fix production code. |
+| *"While refactoring this function, I'll also add a small feature."* | Conflated diffs ruin bisect and break behavior preservation. | Keep refactoring commits strictly behavior-preserving with exact test count `N`. |
+| *"The reviewer spotted a bug; I'll let the reviewer subagent patch it."* | Destroys independent read-only verification. | `dfs-review` only reports; main thread patches and re-gates. For a post-review P1 spanning multiple passed milestones, run the full repo test/PR gate + a cold `dfs-review` PASS, then `dfs-cli ledger close` (never force one-milestone `dfs-cli gate` across merged scopes or hand-loop `eval-pass`). |
 
 ---
 
 ## Checkable Completion Criterion
-- **Gear 1 (Solo-Light)**: command exit code 0 + authentic terminal output receipt.
-- **Gear 2 (Maker-Checker)**: independent reviewer subagent emits `APPROVED / CLEAN PASS` + git diff matches task boundary.
-- **Gear 3 (Critical-Swarm)**: HITL human sign-off + dual-signed commit + all applicable acceptance gates verified.
+
+- Branch verified non-`main`/`master`; changes stay strictly within locked `files_allow` (or explicitly amended via `dfs-cli ledger amend-scope`).
+- Targeted `test_cmd` and `dfs-cli gate --milestone <id>` exited `0` with quoted pass counts and zero newly skipped tests (for pure refactor: exact test count `N` and assertions conserved).
+- Applicable Acceptance Recipes A–E executed for DB, state-machine, UI/chart, human-artifact, or numeric-SSOT surfaces.
+- Terminal read-only `dfs-review` passed (`dfs-cli ledger eval-pass` recorded for `eval_required: true`) and `dfs-cli verify-stop` exited `0`.

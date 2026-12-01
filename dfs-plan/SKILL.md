@@ -1,99 +1,90 @@
 ---
 name: dfs-plan
-description: "Use when drafting a bite-sized TDD implementation plan."
+description: "Plan a feature or multi-file change by auditing the repository read-only and locking an implementation contract (file whitelist, interfaces, test list, verification commands) before editing code. NOT for open-ended ideation or architectural trade-off debates (use dfs-spec), writing production code (use dfs-exec), root-cause debugging (use dfs-debug), or code review (use dfs-review)."
 license: MIT
 metadata:
-  version: 0.3.0
+  version: 4.0.0
   platforms: linux, macos, windows
   hermes:
-    tags: [planning, tdd, architecture, implementation-plan, task-breakdown]
-    related_skills: [dfs-exec, dfs-tdd, dfs-spark, dfs-grill, dfs-orchestrate]
-    mcp_tools: [omni_search, get_code_template]
----
-# DFS-Anchored Implementation Planning
-
-Produce structured, deterministic implementation plans where every task includes an actionable **Subagent Prompt Scaffold** ready for direct consumption by `/dfs-exec`.
-
-> **Detailed playbook**: this skill's long-form sections were moved to [`references/plan-example.md`](references/plan-example.md). Load it when you need the full procedure, the worked example, or the field evidence — the constraints above are self-sufficient without it.
-
-## [MUST] The Plan-Before-Code Invariant (RFC 2119 MUST)
-> **NO multi-step implementation shall begin without an approved `implementation_plan.md` adhering strictly to `templates/plan-schema.md`.**
-> Never speculate on downstream unknown components — unknowns MUST be quarantined in Fog of War until upstream tasks graduate them.
-
+    tags: [planning, contract, repo-audit, milestones, ledger]
+    related_skills: [dfs-spec, dfs-exec, dfs-review]
+    mcp_tools: [context7]
 ---
 
-## [NOTE] This skill, or `/dfs-spark` / `/dfs-exec`?
+# DFS-PLAN: Read-Only Repo Audit & Dual-Track Contract Gate
 
-| | this skill | `/dfs-spark` | `/dfs-exec` |
+Audit the repository read-only and turn approved requirements into an executable contract sized to the change — without SDD markdown bloat or copy-pasted subagent prompt scaffolds.
+
+> **Examples & Schema**: Worked Track S/M and Track L examples live in [references/plan-example.md](references/plan-example.md); the full Track L milestone contract schema lives in [templates/plan-schema.md](templates/plan-schema.md).
+
+## [MUST] Contract-Before-Code & Track Sizing
+
+**NO multi-file, interface, schema, or gate edit starts without a locked contract** (`files_allow`, public interfaces, Test List, and mechanical verification commands). Pick the lightest track that fits:
+
+| Track | Scope | Plan Artifact | Ledger State |
 |---|---|---|---|
-| The ask | **plan** — convert spec into discrete TDD tasks | **shape** — turn fuzzy ideas into a design spec | **execute** — run tasks via isolated subagents |
-| Output | an `implementation_plan.md` | a design specification | committed code and test receipts |
-| Feeds | `/dfs-exec` | `/dfs-plan` | `/dfs-review` / `/dfs-save` |
+| **Track S/M** (Single-surface, `<= 5` files) | Bugfix, single module, bounded feature | **Inline Contract** in chat (no markdown plan doc) | Optional `dfs-cli ledger init --milestones M1 ...` |
+| **Track L** (`> 5` files, cross-layer, or schema/gate change) | Multi-milestone delivery | Lean milestone spec ([templates/plan-schema.md](templates/plan-schema.md)) | **Mandatory** `.dfs/ledger.json` (`passes: false` default-fail) |
+
+## [MUST] Single-Direction Pipeline & Inline Fork Resolution
+
+- **Read-Only Planning**: Do NOT edit production source files during `dfs-plan`.
+- **Resolve Single Forks Inline**: If repo inspection uncovers an unexpected single architectural fork, ask the user **one concise question** with a `-> Recommended` option inline, record the answer under `Decisions Closed`, and continue planning. Do **not** bounce back to `dfs-spec` unless fundamental requirements collapse.
+- **Standards Fallback**: Honor repo-local linters, `AGENTS.md`, and `INVARIANTS.md` first. Consult `~/.config/dfs/standards/<lang>.md` **only** for touched languages lacking local rules.
+- **Sealed Ledger Rule**: A completed ledger (`N/N passed`) is sealed; multi-file follow-ups on the same branch MUST re-enter `dfs-plan` to lock a delta contract before editing, or close the ledger with `dfs-cli ledger close` once reviewed.
 
 ---
 
 ## The 3-Phase Planning Protocol
 
-```
-  [Phase 1: Context & Omni-Search Ingestion]
-                      │
-                      ▼
-  [Phase 2: Plan Schema Formulation & Task Scaffolding]
-                      │
-                      ▼
-  [Phase 3: Downstream Dispatch & Ledger Handshake]
-```
+### Phase 1: Read-Only Repo Audit & Symbol Verification
+1. **Verify Physical Symbols**: Inspect target files, callers, and test harnesses directly via file-read and search tools; never guess file paths, signatures, or helper names.
+2. **Verify External APIs**: When introducing or changing external library usage, query `context7` to verify exact version-compatible signatures.
+3. **Locate Invariants Anchor**: Cite the repository's anchor (`AGENTS.md` / `CLAUDE.md` / `INVARIANTS.md`) by path — never copy-paste project rules into plans or briefs.
 
-### Phase 1: Context & Omni-Search Ingestion
-1. **Query Knowledge & Architecture Constraints**:
-   - Query `omni_search(query, scope='ladder')` to extract architecture invariants.
-   - Query `get_code_template` via `coding-vault-search` MCP to retrieve pure language production code idioms.
-2. **Inspect Physical Codebase Paths**:
-   - Verify existing files, line counts, and import topologies using `read_file` and `search_files`.
-   - Never hypothesize signatures for existing code: trace every symbol to its physical definition.
-3. **Checkable Completion Criterion**:
-   - Architecture constraints extracted and physical target files verified to exist or explicitly marked as new.
+### Phase 2: Contract Formulation (Inline or Track L)
+1. **Required Fields** (both Track S/M and Track L):
+   - **Files Whitelist (`files_allow`)**: Exact Create / Modify / Test paths.
+   - **Interfaces**: `Consumes:` (traced to physical `file:line`) and `Produces:` public signatures.
+   - **Test List & Risk Tags**: Contract behaviors to test first, plus tags for high-risk classes (`corruption_dedupe`, `state_edge`, `error_class`, `human_parser`, `ssot_numeric`).
+   - **Verification Commands**: Exact targeted `test_cmd` and repo mechanical `gate_cmd` (e.g., `check_repo_hygiene.py`, `pr_gate.py`).
+   - **Branch**: Isolated `<type>/<slug>` (never `main`/`master` unless explicitly authorized `release` or `docs-bookkeeping`).
+   - **Reference Artifacts (`reference_artifacts`, optional)**: Whenever non-lossy external artifacts exist, list their exact repo-relative paths so downstream execution reads the source artifact rather than relying on prose summaries.
+2. **Track L Additions** ([templates/plan-schema.md](templates/plan-schema.md)):
+   - Slice into cohesive **Milestones** (one module or vertical slice per milestone — **never** 2–5 minute micro-tasks or copy-pasted prompt scaffolds).
+   - Quarantine unresolved downstream unknowns in **Fog of War**; record deliberate deferrals in **Deferred Gap Register** (`gap | why deferred | trigger | owner`).
+   - Reserve **Deviation Table** (`planned | actual | why`) for pre-merge reconciliation.
 
-### Phase 2: Plan Document Structure (Required Schema)
-1. **Enforce Schema Conformity**:
-   - Every generated `implementation_plan.md` MUST follow the schema defined in `templates/plan-schema.md`.
-   - Load the full template specification via `read_file(path='templates/plan-schema.md')`.
-2. **Mandatory Sections in `implementation_plan.md`**:
-   - **Plan Header**: Goal, Tech Stack, Spec/ADR Reference, and Global Constraints.
-   - **Repo Invariants Pointer**: the path of the repository's invariants/anchor file that every subagent brief will cite instead of restating rules. If none exists, create it as part of Task 0 (`/dfs-onboard` Phase 3 produces it) — a plan whose briefs must each restate the invariants pays that cost on every dispatch.
-   - **Task Specification**: Target files (Create/Modify/Test) and Interface boundaries (`Consumes:` / `Produces:`).
-   - **Mode Tagging**: Every task MUST be tagged either `[Mode: AFK]` (autonomous) or `[Mode: HITL]` (human checkpoint).
-   - **Subagent Prompt Scaffold**: Self-contained dispatch prompt ready for `/dfs-exec` or subagent delegation.
-   - **File-Occupancy Partitioning**: For multi-subagent tasks, consult `/dfs-orchestrate` to assign an exclusive per-file table (preventing concurrent merge collisions) before dispatch.
-   - **TDD Step Breakdown**: Checkbox list covering Red -> Verify Red -> Green -> Verify Green -> Refactor -> Commit.
-   - **Deferred Gap Register**: one row per gap the plan knowingly leaves open, with the columns `gap | why deferred | trigger that forces revisiting | owner`. A row that says only "TODO" is not a register entry — the trigger column is the load-bearing one: a gap deferred without a named trigger gets deferred twice more and is eventually forced open by an unrelated task at the worst moment.
-   - **Deviation Table (post-execution, filled before merge)**: `plan text | what was actually built | why`. Three columns, no exceptions: a task whose implementation deviated from its plan without this table does not merge.
-3. **Checkable Completion Criterion**:
-   - `implementation_plan.md` exists, adheres to `templates/plan-schema.md`, has zero `TODO`/`TBD` in active tasks, and every active task specifies `Produces:` interface signatures.
-   - Deferred Gap Register present with a non-empty trigger column for every row.
-
-### Phase 3: Downstream Dispatch & Ledger Handshake
-1. **Pre-Dispatch Verification**:
-   - The file exists on disk.
-   - Every active task carries its Files, its Interfaces, and its Subagent Prompt Scaffold.
-   - Every task left in **Fog of War** explicitly names the unknown blocking it.
-2. **Ledger Integration**:
-   - **Bundled CLI precondition**: from the `dfs-plan` Skill directory, require `../dfs-exec/scripts/vault_exec_state.py` to exist and be a file. If it is missing, stop with `[ERROR] Ledger CLI not found: ../dfs-exec/scripts/vault_exec_state.py; the dfs-exec Skill is missing its bundled CLI.` Never silently fall back.
-   - Initialize ledger: `python ../dfs-exec/scripts/vault_exec_state.py init --plan-file implementation_plan.md`.
-3. **Relay to Downstream Skills**:
-   - Prompt user: `Plan generated with subagent prompt scaffolds. Initialize ledger and execute with /dfs-exec?`
-4. **Checkable Completion Criterion**:
-   - Ledger initialization returns exit code 0 (`.vault-exec-ledger.json` created) or plan confirmed ready for dispatch.
+### Phase 3: Ledger Initialization & Handoff to `dfs-exec`
+1. **Initialize `.dfs/ledger.json`** (mandatory for Track L; optional for multi-turn Track S/M):
+   - Track L: write structural `.dfs/contract.json` (`milestones[]` with `passes: false`) and run `dfs-cli ledger init --spec-json .dfs/contract.json`.
+   - Track S/M: `dfs-cli ledger init --milestones M1 --branch <branch> --files-allow <paths> --test-cmd "<cmd>" --gate-cmd "<gate>"`.
+   - Re-init safety: `dfs-cli ledger init` auto-archives a prior `status: closed` or `N/N` passed ledger into `.dfs/archive/` before writing the new one, and refuses (`exit 1`) to overwrite an active incomplete ledger without `--force`.
+   - A post-seal delta contract starts with `dfs-cli ledger init` to create a fresh `.dfs/ledger.json`, preserving the prior sealed ledger intact in `.dfs/archive/`; never use scripts to hand-edit `.dfs/ledger.json` or `.dfs/contract.json` to append milestones.
+2. **Handoff Gate**:
+   - **Multi-milestone plans (`>= 2` milestones) or plans preceded by `dfs-spec`**: Recommend starting `/dfs-exec` in a **fresh, clean session** (do NOT nudge immediate in-session execution). End with a copy-pasteable 4–6 line **Fresh Session Launch Block**:
+     - Target feature branch (`<type>/<slug>`)
+     - ADR / plan doc path(s)
+     - `.dfs/ledger.json` path
+     - Mandatory `reference_artifacts` (if any; read in full before editing)
+     - Starting milestone (`M1`)
+   - **Lightweight single-milestone plans (`1` milestone, no prior `dfs-spec`)**: Offer continuing directly in-session with `dfs-exec` or opening a fresh session.
 
 ---
 
 ## [ANTI] Common Rationalizations & Anti-Patterns
 
-| Agent Rationalization (Anti-Pattern) | Real Hazard | Defensive Guard (MUST) |
+| Rationalization | Real Hazard | Defensive Guard (MUST) |
 |---|---|---|
-| *"I can plan all 5 subsystems at once even though subsystem 2 depends on an unbuilt engine."* | **Speculative Hallucination**: cascading API drifts when upstream assumptions change. | Quarantine unverified dependencies in `## [NOTE] Fog of War`. Break monolithic specs into sub-plans. |
-| *"I don't need to read existing code before drafting task files."* | **Phantom Symbol Coupling**: calling non-existent functions or wrong package paths. | Ground all existing paths and interfaces with `read_file` or `search_files` during Phase 1. |
-| *"The task description is clear enough; I don't need the prompt scaffold."* | **Subagent Context Amnesia**: isolated subagents lack instructions and fail to execute. | Every task MUST carry a self-contained Subagent Prompt Scaffold. |
-| *"I'll group several unrelated edits into Task 1 to save time."* | **Unverifiable Mega-Diffs**: breaking TDD atomicity and impossible maker-checker audit. | Enforce bite-sized task granularity (one discrete 2~5 minute action per task). |
+| *"Let me slice one feature into 10 micro-tasks with prompt scaffolds."* | Prefix-cache thrashing and stale markdown checklists. | Slice by cohesive Milestone; keep `.dfs/ledger.json` strictly structural. |
+| *"Track S/M still needs a 200-line implementation plan document."* | Bureaucracy takes longer than the implementation itself. | Use an Inline Contract in chat for `<= 5` single-surface files. |
+| *"I'll infer existing function signatures without reading the files."* | Phantom coupling to non-existent helpers or wrong paths. | Trace every `Consumes:` signature to its physical `file:line` in Phase 1. |
+| *"I found one small ambiguity, so I'll bounce back to `dfs-spec`."* | Ping-pong ceremony stalls momentum on minor decisions. | Resolve a single fork inline with one `-> Recommended` question and log it in `Decisions Closed`. |
 
 ---
+
+## Checkable Completion Criterion
+
+- Read-only audit completed: every `Consumes:` symbol and `files_allow` path verified against the physical repository with zero production edits made.
+- Active milestones contain zero `TODO`/`TBD` markers and define executable `test_cmd`, `gate_cmd`, `files_allow`, `Interfaces`, and `Test List`.
+- Track S/M inline contract confirmed by user, OR Track L milestone contract written and `.dfs/ledger.json` initialized (`dfs-cli ledger init` exit `0`).

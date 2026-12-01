@@ -29,3 +29,7 @@ README.en.md  text eol=lf
 # trusted to stay harmless.
 dfs-bootstrap/templates/workmemory/*   text eol=lf
 dfs-bootstrap/templates/repo/*         text eol=lf
+
+# Deterministic LF line endings for hooks and shell scripts
+.githooks/** text eol=lf
+*.sh text eol=lf

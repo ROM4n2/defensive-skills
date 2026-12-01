@@ -31,7 +31,6 @@ venv/
 # ============================================================
 #  Agent / harness scratch (never publish local state)
 # ============================================================
-.worktrees/
 .agent-cache/
 *.local.md
 implementation_plan.md
@@ -44,7 +43,6 @@ implementation_plan.md
 #  dfs-bootstrap instead of tracking them.
 #
 #  The leading "/" is load-bearing, not cosmetics. Unanchored,
-#  `WORKMEMORY/` matches at ANY depth — and git's ignore matching
 #  is case-insensitive on Windows, so it silently swallowed the
 #  shipped `dfs-bootstrap/templates/workmemory/`. A fresh clone
 #  then got a bootstrap.py that exits 2 with "template(s) missing",
@@ -57,7 +55,6 @@ implementation_plan.md
 /.agent-rules.md
 /.agent-context.md
 /.cursorrules
-/WORKMEMORY/
 /HANDOFF.md
 # Personal Trae global-config script (hardcoded local MCP/server set);
 # must NOT live under scripts/ — shipped paths allow no untracked files.
@@ -75,7 +72,6 @@ implementation_plan.md
 #  `/routing.json` would stop ignoring a real personal config file.
 # ============================================================
 routing.json
-.vault-exec-ledger.json
 .vault-tx/
 
 # ============================================================

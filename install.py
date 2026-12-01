@@ -21,7 +21,6 @@ import shutil
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parent
-TAXONOMY_DIRS = ("01-Rules", "03-Languages", "09-Career", "99-Inbox", "Templates/code")
 SCRIPT_REF = re.compile(r"scripts/([A-Za-z0-9_.\-]+\.(?:py|ps1|sh))")
 
 
@@ -51,12 +50,12 @@ def tiers_from_tree() -> dict[str, str]:
         private_refs = {s for s in SCRIPT_REF.findall(blob) if s not in shipped}
         if private_refs:
             tier = "C"
-        elif mcp_tools or any(token in blob for token in TAXONOMY_DIRS) or "{vault_root}" in blob:
+        elif mcp_tools:
             tier = "B"
         else:
             tier = "A"
         tiers[d.name] = tier
-    if len(tiers) < 20:
+    if len(tiers) < 9:
         print(f"[ERR] found only {len(tiers)} skills on disk — refusing to install a partial set", file=sys.stderr)
         raise SystemExit(2)
     return tiers
@@ -123,10 +122,6 @@ def main(argv: list[str] | None = None) -> int:
     print("-" * 68)
     if refused and not args.force:
         print(f"  {refused} destination(s) already existed; re-run with --force to replace them")
-    print("Knowledge layer (optional): register the bundled MCP server so the skills can retrieve")
-    print(f"  {{ \"mcpServers\": {{ \"coding-vault-search\": {{ \"command\": \"python\",")
-    print(f"    \"args\": [\"{REPO / 'mcp' / 'knowledge_server.py'}\", \"--root\", \"<your knowledge root>\"] }} }} }}")
-    print("  Or use the file-level fallback table in mcp/README.md.")
     return 3 if refused and not args.force else 0
 
 

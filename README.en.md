@@ -1,8 +1,8 @@
-# Defensive Skills
+# Defensive Skills (DFS v4.0)
 
 [中文](README.md)
 
-28 Markdown skills for coding agents, with scripted gates.
+9 orthogonal Markdown skills for coding agents, paired with `dfs-cli` deterministic gates and repository hygiene checks.
 
 ## Install and verify
 
@@ -12,87 +12,31 @@ Prerequisites: Git and Python 3.11+.
 git clone https://github.com/ROM4n2/defensive-skills.git
 cd defensive-skills
 python install.py --target <your-skills-dir>
-python -m pytest tests/ -q
+python scripts/check_repo_hygiene.py
+python scripts/check_repo_structure.py
 ```
 
-Installer options: `--tier A`, `--mode copy|link`, `--force`, `--dry-run`.
+Installer options: `--mode copy|link`, `--force`, `--dry-run`.
 
-## Optional: knowledge-base MCP
+## Skill catalogue (9)
 
-```jsonc
-{
-  "mcpServers": {
-    "coding-vault-search": {
-      "command": "python",
-      "args": ["<repo>/mcp/knowledge_server.py", "--root", "<knowledge-root>"]
-    }
-  }
-}
-```
-
-Without MCP, use the file-level equivalents in [`mcp/README.md`](mcp/README.md).
-
-## Skill catalogue (28)
-
-Only `dfs-bootstrap`, `dfs-inbox-consolidate`, `dfs-incident`, and `dfs-pipeline` keep top-level `disable-model-invocation`. `dfs`, `dfs-interview`, and `dfs-handoff` are model-invocable.
-
-| Skill | Purpose | Explicit only |
-|---|---|---|
-| `dfs` | Use when choosing which DFS workflow or skill to run. | No |
-| `dfs-plan` | Use when drafting a bite-sized TDD implementation plan. | No |
-| `dfs-exec` | Use when executing a TDD plan with subagents. | No |
-| `dfs-debug` | Use when debugging a reproducible failure or stack trace. | No |
-| `dfs-save` | Use when harvesting a reusable insight into the vault. | No |
-| `dfs-handoff` | Use when ending a session with a continuation card. | No |
-| `dfs-team` | Use when auditing with a multi-domain expert panel. | No |
-| `dfs-adr` | Use when recording an architecture decision as a MADR. | No |
-| `dfs-bootstrap` | Use when bootstrapping a repo with security hooks. | Yes |
-| `dfs-gate` | Use when turning a recurring defect into a mechanical gate. | No |
-| `dfs-maintain` | Use when pruning worktrees and syncing agent context. | No |
-| `dfs-orchestrate` | Use when dispatching subagents with file ownership. | No |
-| `dfs-verify` | Use when verifying audit claims with physical evidence. | No |
-| `dfs-grill` | Use when interrogating a fuzzy design or proposal. | No |
-| `dfs-inbox-consolidate` | Use when routing 99-Inbox drafts to their homes. | Yes |
-| `dfs-incident` | Triage a production incident and draft a blameless postmortem. Use when a service is down, degraded, or the user asks for an incident review. | Yes |
-| `dfs-interview` | Use when drilling a candidate in a technical interview. | No |
-| `dfs-migrate` | Use when planning a zero-downtime schema migration. | No |
-| `dfs-onboard` | Use when onboarding an agent to an unfamiliar codebase. | No |
-| `dfs-perf` | Use when profiling benchmarks, races, or query plans. | No |
-| `dfs-pipeline` | Use when running the worktree multi-skill pipeline. | Yes |
-| `dfs-refactor` | Use when refactoring behind guard clauses. | No |
-| `dfs-release` | Use when cutting a semantic release and changelog. | No |
-| `dfs-research` | Use when surveying external sources for a spec. | No |
-| `dfs-review` | Use when reviewing a diff against RFC 2119 rules. | No |
-| `dfs-spark` | Use when turning a fuzzy idea into a design spec. | No |
-| `dfs-tdd` | Use when enforcing RED-GREEN-REFACTOR discipline. | No |
-| `dfs-upgrade` | Use when assessing a dependency upgrade risk. | No |
-
-## Current behavior
-
-| Area | Contract |
+| Skill | Purpose |
 |---|---|
-| Ledger location | `dfs-exec/scripts/vault_exec_state.py`, bundled with the Skill. |
-| Call from `dfs-exec` | Run `python scripts/vault_exec_state.py <command>` from that Skill directory. |
-| Call from `dfs-plan` | Run `python ../dfs-exec/scripts/vault_exec_state.py <command>` from that Skill directory. |
-| Bootstrap | If `.git` is missing, run `git init`, confirm the branch, then install `.githooks/pre-commit` and set `core.hooksPath`. No silent skip. |
-| File occupancy | `dfs-orchestrate` is the sole authority; `dfs-maintain` only verifies the existing allocation before cleanup. |
+| `dfs-debug` | Diagnose and fix reproducible failures, stack traces, failing tests, performance bottlenecks, SQL slow queries, data races, and production incidents. |
+| `dfs-exec` | Implement approved features or locked plans, write contract-first tests (TDD), or perform pure structural refactoring with mechanical gates. |
+| `dfs-handoff` | Reconcile git status and `.dfs/ledger.json`, rotate `.dfs/handoff.md`, and emit a compact continuation card. |
+| `dfs-interview` | Conduct a strictly read-only 1v1 technical interview mock drill and Socratic system-design defense. |
+| `dfs-plan` | Audit the repository read-only and lock an implementation contract (file whitelist, interfaces, test list, verification commands) before editing code. |
+| `dfs-repo` | Initialize repository governance and chained local anti-leak hooks, onboard unfamiliar codebases, prune leftover worktrees/branches, and codify mechanical gates. |
+| `dfs-review` | Run a strictly read-only semantic diff review, verify audit claims with physical evidence, or coordinate a bounded multi-domain audit. |
+| `dfs-ship` | Plan zero-downtime database schema migrations (Expand/Contract and DDL lint), assess dependency upgrade breaking changes, and execute semantic releases. |
+| `dfs-spec` | Clarify ambiguous requirements, stress-test architecture proposals and trade-offs, research external libraries/APIs, and record ADRs in `docs/adr/`. |
 
-## Validation and trade-offs
+## Repository gates
 
-| Check | Measured result |
-|---|---|
-| Full test suite | `114 passed, 1 skipped, 74 subtests passed` |
-| Mutation harness | All 27 injected defects caught |
-| Frontmatter | 28/28 parsed; four top-level disable fields; zero under `metadata` |
-| Body budget | v0.4.0 skills: ≤120 lines and ≤8,500 bytes; global skills: ≤180 lines |
-
-Generic `agentskills validate` is **not claimed to pass everywhere**. `dfs-incident` and `dfs-pipeline` report `Unexpected fields` for their top-level disable fields. This is an intentional cross-harness trade-off that preserves current Trae behavior. Flow-list YAML issues are separate from this choice.
-
-## Documentation
-
-- [`mcp/README.md`](mcp/README.md): MCP registration, root handling, and file-level equivalents.
-- [`scripts/README.md`](scripts/README.md): script locations, invocation, and unshipped items.
-- [`dfs/references/harness-field-mapping.md`](dfs/references/harness-field-mapping.md): frontmatter behavior and the cross-harness trade-off.
+- [`scripts/check_repo_hygiene.py`](scripts/check_repo_hygiene.py): Checks file size caps, module line budgets, hardcoded host paths, merge conflict markers, and AST syntax.
+- [`scripts/check_repo_structure.py`](scripts/check_repo_structure.py): Checks import cycles, fanout, function length, nesting depth, class size, and stub markers.
+- [`scripts/README.md`](scripts/README.md): Documentation for shipped gate scripts.
 
 ## License
 
