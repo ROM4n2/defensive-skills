@@ -27,13 +27,13 @@ Always refuse a subdirectory target (`exit 2`); governance initializes strictly 
 `core.hooksPath` accepts only one directory. Installing a local hook by repointing `core.hooksPath` without forwarding silently disables the repository's tracked `.githooks/` or `.husky/` checks.
 
 ### Mandatory Proxy Pair (`.git/dfs-hooks/pre-commit` & `pre-push`)
-Install both proxies atomically as a pair (LF endings, no BOM, `0755`, all diagnostics to `stderr` because Windows Git hooks may have unwritable `stdout`):
+Install both proxies atomically as a pair (overlay hook version `2`, LF endings, no BOM, `0755`, redirecting `dfs-cli` diagnostics via `>&2` to `stderr` because Windows Git hooks may have unwritable `stdout`):
 1. **`pre-commit` chain order (fail-fast)**:
-   - Run fast local `dfs-cli leak-check --staged` **first**; fail closed on non-zero exit.
-   - Always forward next (`exec`) to the repository's tracked/upstream `pre-commit` hook (resolved via `DFS_TRACKED_HOOKS`, `.dfs/upstream-hooks.json`, `.githooks/pre-commit`, `.husky/pre-commit`, or `.git/hooks/pre-commit`, skipping self by resolved path to prevent recursion). Propagate its exact exit code.
+   - Run fast local `dfs-cli leak-check --staged >&2` **first**, then `dfs-cli repo hygiene --staged >&2` (blocking `[CONFLICT]` and staged hygiene violations); fail closed on any non-zero exit.
+   - Always forward next to the repository's tracked/upstream `pre-commit` hook (resolved via `.dfs/upstream-hooks.json`, `.githooks/pre-commit`, `.husky/pre-commit`, or `.git/hooks/pre-commit`). Propagate its exact exit code.
 2. **`pre-push` chain order (fail-fast + stdin cache)**:
    - Git sends `<local_ref> <local_sha> <remote_ref> <remote_sha>` on `stdin` **once**. Cache `stdin` to a temp file (`trap 'rm -f "$TMP"' EXIT`) so both stages read every ref line.
-   - Run local `dfs-cli leak-check --push < "$TMP"` **first**; exit immediately on non-zero.
+   - Run local `dfs-cli leak-check --push < "$TMP" >&2` **first**; exit immediately on non-zero.
    - Forward `< "$TMP"` to the repository's tracked/upstream `pre-push` hook and propagate its exit code.
    - **Never skip silently**: if a configured gate or expected tracked hook is missing, emit an explicit warning to `stderr` so "missing gate" never looks identical to "passed gate".
 3. **Hook Adoption & Protection**:
@@ -48,7 +48,7 @@ Install both proxies atomically as a pair (LF endings, no BOM, `0755`, all diagn
 - **`--staged`** (pre-commit):
   - `[LINE]` / `[NAME]`: secret content via single batched `git grep --cached` and sensitive filenames (`.env`, `*.pem`, `*.key`, `credentials.json`).
   - `[MAGIC]`: binary keystore headers (`JKS 0xFEEDFEED`, `JCEKS 0xCECECECE`, ASN.1 DER, PEM) inspected on suspicious containers regardless of file extension.
-  - `[EOL]`: worktree CRLF scan on executable paths (`.githooks/*` and LF-pinned scripts) via one batched `git check-attr --stdin -z` call.
+  - `[EOL]`: worktree CRLF scan limited to **staged** executable paths (`.githooks/*` and LF-pinned scripts via one batched `git check-attr --stdin -z` call; unstaged scripts are not scanned by `leak-check --staged`).
   - `[ABS_PATH]`: hardcoded host/user absolute paths.
 - **`--push`** (pre-push, harvested from v2 local fingerprint gate):
   - Scans all unpushed commit diffs AND batched commit messages (`git log --no-walk`) without spawning per-line subprocesses.
@@ -57,7 +57,7 @@ Install both proxies atomically as a pair (LF endings, no BOM, `0755`, all diagn
   - **Fail-closed time budget**: emit progress every 10 commits; if elapsed time exceeds `--budget-s` (default `180s`), **abort non-zero** with explicit budget message rather than failing open.
 
 ### Repository Hygiene & Structure Gates (`dfs-cli repo hygiene` / `structure`)
-- **Hygiene (`--staged` / `--all` / `--no-git`)**: `[LARGE]` (`500 KB`), `[BLOAT]` (`1000` lines), `[MODULE_BUDGET]` (per-file contract in `data/module_budgets.json`, not silenceable by inline pragma), `[BUDGET]` (`AGENTS.md` `80` lines / `8 KB`), `[ABS_PATH]`, `[CONFLICT]`, `[EOL_PIN]` (accepts `.gitattributes` OR `.git/info/attributes`), `[SYMLINK]`, `[SYNTAX]`.
+- **Hygiene (`--staged` / `--all` / `--no-git`)**: `[LARGE]` (`500 KB`), `[BLOAT]` (`1000` lines), `[MODULE_BUDGET]` (per-file contract in `data/module_budgets.json`, not silenceable by inline pragma), `[BUDGET]` (`AGENTS.md` `80` lines / `8 KB`), `[ABS_PATH]`, `[CONFLICT]` (wired into the `pre-commit` proxy via `repo hygiene --staged >&2`, failing with `exit 1` on `stderr`), `[EOL_PIN]` (accepts `.gitattributes` OR `.git/info/attributes`), `[SYMLINK]`, `[SYNTAX]`.
 - **Structure (whole-graph Python AST)**: `[CYCLE]` (Tarjan SCC), `[FANOUT]` (`>12`), `[FUNC_LEN]` (`>60`), `[NEST]` (`>4`), `[CLASS]` (`>20`), `[STUB]` (pass/ellipsis/docstring-only/elision phrases/TODO), plus opt-in `[DEAD]`, `[TEST_GAP]`, `[DUP]` (normalized body AST + signature arity, skipping mirrored build trees).
 - **Ratchet Discipline**: Never land a gate red on day one on a legacy repo. Self-measure with `--emit-baseline` into scope-granular buckets (`"CATEGORY|scope"`, unlisted bucket = `0` tolerance; correctness classes never ratchetable) and enforce monotonic decrease in CI via `--ratchet-guard`. Always print absorbed `n/total` visibly — never suppress silently.
 
@@ -65,11 +65,11 @@ Install both proxies atomically as a pair (LF endings, no BOM, `0755`, all diagn
 
 ## 4. Binary Verification Probes (HARD GATE)
 
-A clean-tree exit `0` proves only that the hook did not crash. Run synthetic probes in a throwaway check (or via `dfs-cli repo doctor --verify`) assembling test tokens at runtime (`'sk-' + '0'*32`, never literal secrets):
+A clean-tree exit `0` proves only that the hook did not crash. `dfs-cli repo doctor --verify` runs an isolated scratch-repo synthetic secret probe (and an adopted hook-chain probe when `.githooks/pre-commit.adopted` is executable), keeping `stderr` clean on pass and emitting `[GAP]` diagnostics to `stderr` on failure. Run all synthetic probes in an **isolated scratch repository** (`git init` in a temp directory, never mutating a real repository's index or worktree), assembling test tokens at runtime (`'sk-' + '0'*32`, never literal secrets):
 1. Clean tree -> `exit 0`.
-2. Synthetic secret -> `exit 1` with `[LINE]`.
-3. Sensitive filename (`.env`) -> `exit 1` with `[NAME]`.
-4. Container magic (`0xFEEDFEED` in `cache.dat`) -> `exit 1` with `[MAGIC]`.
-5. Worktree CRLF in a **sibling** executable hook (never overwrite the running hook itself) -> `exit 1` with `[EOL]`.
-6. Host path / conflict marker reached **through the hook** -> `exit 1` with `[ABS_PATH]` / `[CONFLICT]`.
+2. Synthetic secret -> `exit 1` with `[LINE]` on `stderr`.
+3. Sensitive filename (`.env`) -> `exit 1` with `[NAME]` on `stderr`.
+4. Container magic (`0xFEEDFEED` in `cache.dat`) -> `exit 1` with `[MAGIC]` on `stderr`.
+5. Worktree CRLF in a **staged sibling** executable hook (never overwrite the running hook itself) -> `exit 1` with `[EOL]` on `stderr`.
+6. Host path / conflict marker reached **through the hook** -> `exit 1` with `[ABS_PATH]` / `[CONFLICT]` on `stderr`.
 7. `git rev-parse HEAD` unchanged after every abort (plus `git status --porcelain`, `git diff`, `git diff --cached` all empty in `overlay` mode).
