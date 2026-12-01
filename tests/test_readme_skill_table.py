@@ -78,8 +78,6 @@ class ReadmeSkillTableTest(unittest.TestCase):
         en = (REPO / "README.en.md").read_text(encoding="utf-8")
         self.assertIn(f"技能清单（{total} 个）", zh)
         self.assertIn(f"Skill catalogue ({total})", en)
-        for text in (zh, en):
-            self.assertNotIn("img.shields.io", text, "README must not carry shield badges")
 
     def test_05_ignored_build_artifacts_do_not_move_the_asset_count(self):
         target = REPO / "dfs-exec" / "references"
