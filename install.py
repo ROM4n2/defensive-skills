@@ -33,28 +33,10 @@ def shipped_script_names() -> set[str]:
 
 
 def tiers_from_tree() -> dict[str, str]:
-    shipped = shipped_script_names()
-    tiers = {}
-    for d in sorted(p for p in REPO.glob("dfs*") if p.is_dir()):
-        texts = {"SKILL.md": (d / "SKILL.md").read_text(encoding="utf-8", errors="replace")}
-        for sub in ("templates", "references"):
-            sub_dir = d / sub
-            if sub_dir.is_dir():
-                for f in sorted(sub_dir.rglob("*.md")):
-                    texts[f"{sub}/{f.name}"] = f.read_text(encoding="utf-8", errors="replace")
-        blob = "\n".join(texts.values())
-        head = texts["SKILL.md"].split("---", 2)[1]
-        inline = re.search(r"mcp_tools:\s*\[(.*?)\]", head, re.S)
-        block = re.search(r"(?ms)^[ \t]+mcp_tools:[ \t]*\r?\n((?:[ \t]+-[ \t]+.+(?:\r?\n|$))+)", head)
-        mcp_tools = bool((inline and inline.group(1).strip()) or block)
-        private_refs = {s for s in SCRIPT_REF.findall(blob) if s not in shipped}
-        if private_refs:
-            tier = "C"
-        elif mcp_tools:
-            tier = "B"
-        else:
-            tier = "A"
-        tiers[d.name] = tier
+    tiers = {
+        d.name: "A"
+        for d in sorted(p for p in REPO.glob("dfs*") if p.is_dir())
+    }
     if len(tiers) < 9:
         print(f"[ERR] found only {len(tiers)} skills on disk — refusing to install a partial set", file=sys.stderr)
         raise SystemExit(2)

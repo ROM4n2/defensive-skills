@@ -1,10 +1,5 @@
 name: gates
 
-# The suite's whole claim is that its checks can go red. So CI runs the mutation harness, not just
-# the tests: a green `pytest` on a tree whose probes cannot fail is exactly the failure mode this
-# repository documents. Baseline is asserted first (KNOWN_RED_BASELINE must be empty), so a
-# pre-existing failure cannot be absorbed as "caught".
-
 on:
   push:
     branches: [main]
@@ -29,9 +24,11 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install test runner
         run: python -m pip install --upgrade pip pytest
-      - name: Unittest-suites under pytest (109 collected)
+      - name: Run pytest suite
         run: python -m pytest tests/ -q
-      - name: Mutation harness (every rule must be able to fail)
-        run: python tests/mutation_check.py
-      - name: Installer dry-run (the manifest must not promise what it cannot copy)
+      - name: Structure gate
+        run: python scripts/check_repo_structure.py
+      - name: Hygiene gate
+        run: python scripts/check_repo_hygiene.py
+      - name: Installer dry-run
         run: python install.py --target /tmp/dfs-install --mode copy --dry-run

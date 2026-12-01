@@ -2,7 +2,12 @@
 
 [English](README.en.md)
 
-9 个面向编码代理的正交 Markdown 技能，配合 `dfs-cli` 确定性门禁与仓库卫生检查。
+9 个面向编码代理的正交 Markdown 技能，支持独立软治理与 `dfs-cli` 确定性硬门禁两种运行模式。
+
+## 运行模式
+
+1. **独立软治理模式（Standalone）**：直接通过 `install.py` 或手动复制将 9 个 `dfs-*` 目录安装到 `.claude/skills/` 或 `.agents/skills/`，无需任何外部二进制即可提供完整工作流规范与模板。
+2. **完整确定性门禁模式（`dfs-cli` v4.0+ 联动）**：搭配 `dfs-cli` v4.0+ 使用时，启用状态机账本（`.dfs/ledger.json`）、`<base>..HEAD` 作用域守卫、树哈希绑定的门禁回执（receipt）、fail-closed Git 钩子以及 `leak-check` 防泄漏检查。
 
 ## 安装与验证
 
@@ -11,7 +16,8 @@
 ```bash
 git clone https://github.com/ROM4n2/defensive-skills.git
 cd defensive-skills
-python install.py --target <你的技能目录>
+python install.py --target <你的技能目录>   # 例如 ~/.claude/skills 或 .agents/skills
+python -m pytest tests/ -q
 python scripts/check_repo_hygiene.py
 python scripts/check_repo_structure.py
 ```

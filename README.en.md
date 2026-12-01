@@ -2,7 +2,12 @@
 
 [中文](README.md)
 
-9 orthogonal Markdown skills for coding agents, paired with `dfs-cli` deterministic gates and repository hygiene checks.
+9 orthogonal Markdown skills for coding agents, supporting standalone soft governance or full deterministic enforcement when paired with `dfs-cli`.
+
+## Operating modes
+
+1. **Standalone soft-governance mode**: Install the 9 `dfs-*` directories into `.claude/skills/` or `.agents/skills/` via `install.py` or manual copy. Works out of the box with no external binary required.
+2. **Full deterministic enforcement mode (`dfs-cli` v4.0+)**: Pair with `dfs-cli` v4.0+ to enable the state-machine ledger (`.dfs/ledger.json`), `<base>..HEAD` scope guard, tree-bound gate receipts, fail-closed Git hooks, and `leak-check`.
 
 ## Install and verify
 
@@ -11,7 +16,8 @@ Prerequisites: Git and Python 3.11+.
 ```bash
 git clone https://github.com/ROM4n2/defensive-skills.git
 cd defensive-skills
-python install.py --target <your-skills-dir>
+python install.py --target <your-skills-dir>   # e.g. ~/.claude/skills or .agents/skills
+python -m pytest tests/ -q
 python scripts/check_repo_hygiene.py
 python scripts/check_repo_structure.py
 ```

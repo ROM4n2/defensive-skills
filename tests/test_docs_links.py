@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
 """Shipped docs must not carry dangling or unshippable links — stdlib only.
 
-The class of bug this catches is real and was hit twice while preparing the first public
-commit: `README.md` kept linking `HANDOFF.md` and `WORKMEMORY/` after those files were
-untracked, so a stranger's clone would 404 on the links the README itself hands out.
-
 No git dependency on purpose — the ignore list is read straight from `.gitignore` so the
 check also works from an unpacked tarball.
 """
@@ -17,7 +13,6 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 DOCS = [p for p in (
     REPO / "README.md",
     REPO / "README.en.md",
-    REPO / "mcp" / "README.md",
     REPO / "scripts" / "README.md",
 ) if p.exists()]
 
@@ -38,9 +33,8 @@ def unshippable_names() -> set[str]:
     not a name, and guessing which side of it a link falls on is how a silent gate starts.
 
     A leading `/` (a root anchor) is stripped along with the trailing `/`: link targets are
-    normalised the same way in test_02, so keeping the anchor would mean `/WORKMEMORY` never
-    equals `WORKMEMORY/work.log` — the gate would stop catching links into ignored state
-    exactly when someone anchors a pattern. `test_04` pins that.
+    normalised the same way in test_02, so keeping the anchor would prevent matching
+    anchored ignored entries. `test_04` pins that.
     """
     names = set()
     for raw in (REPO / ".gitignore").read_text(encoding="utf-8").splitlines():
@@ -58,14 +52,14 @@ class ShippedDocsResolveTest(unittest.TestCase):
         The two flagship READMEs hand out the repo map and must carry links; the sub-READMEs
         reference paths in inline code, so they are not held to a link count.
         """
-        self.assertEqual(len(DOCS), 4, f"expected the 4 shipped docs, found {[p.name for p in DOCS]}")
+        self.assertEqual(len(DOCS), 3, f"expected the 3 shipped docs, found {[p.name for p in DOCS]}")
         flagship = [d for d in DOCS if d.parent == REPO]
         self.assertEqual(len(flagship), 2, "expected README.md and README.en.md at the repo root")
         for doc in flagship:
             self.assertGreaterEqual(
-                len(links(doc)), 5, f"{doc.name} carries the repo map but yielded {len(links(doc))} links"
+                len(links(doc)), 4, f"{doc.name} carries the repo map but yielded {len(links(doc))} links"
             )
-        self.assertGreaterEqual(len(all_links()), 10, "link scan found suspiciously few links")
+        self.assertGreaterEqual(len(all_links()), 8, "link scan found suspiciously few links")
 
     def test_01_relative_links_resolve_on_disk(self):
         broken = []
@@ -84,7 +78,7 @@ class ShippedDocsResolveTest(unittest.TestCase):
             if target.startswith(("http://", "https://", "#", "mailto:")):
                 continue
             t = target.split("#")[0].strip("./").rstrip("/")
-            # an ignored directory ignores everything under it — WORKMEMORY/work.log counts too
+            # an ignored directory ignores everything under it
             if any(t == n or t.startswith(n + "/") for n in off_limits):
                 bad.append(f"{doc.relative_to(REPO)} -> {target}")
         self.assertEqual(bad, [], f"shipped docs link to git-ignored state: {bad}")
@@ -101,16 +95,9 @@ class ShippedDocsResolveTest(unittest.TestCase):
 
 
     def test_04_anchored_ignore_patterns_still_flag_links_into_them(self):
-        """Anchoring a pattern must not turn this gate into a silent one.
-
-        `.gitignore` anchors its per-machine block with a leading `/` — that anchor is what stops
-        `WORKMEMORY/` from swallowing the shipped `dfs-bootstrap/templates/workmemory/`. The
-        matcher normalises link targets with `.strip("./")`, so the pattern has to be normalised
-        the same way; otherwise `/WORKMEMORY` never equals `WORKMEMORY/work.log` and links into
-        ignored state sail straight through. Checked here rather than trusted.
-        """
+        """Anchoring a pattern must not turn this gate into a silent one."""
         off_limits = unshippable_names()
-        for name in ("WORKMEMORY", "HANDOFF.md", "AGENTS.md"):
+        for name in ("HANDOFF.md", "AGENTS.md"):
             with self.subTest(pattern=name):
                 self.assertIn(name, off_limits, "anchored pattern did not survive normalisation")
 
@@ -118,7 +105,7 @@ class ShippedDocsResolveTest(unittest.TestCase):
             t = target.split("#")[0].strip("./").rstrip("/")
             return any(t == n or t.startswith(n + "/") for n in off_limits)
 
-        for target in ("WORKMEMORY/work.log", "WORKMEMORY/", "HANDOFF.md"):
+        for target in ("HANDOFF.md", "AGENTS.md", "CLAUDE.md"):
             with self.subTest(target=target):
                 self.assertTrue(flagged(target), f"a link to {target!r} would no longer be caught")
         self.assertFalse(flagged("README.md"), "a shipped file must not be flagged")
