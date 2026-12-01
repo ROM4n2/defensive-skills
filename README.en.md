@@ -4,7 +4,13 @@
 
 **9 Orthogonal Markdown Skills for AI Coding Agents · Progressive Disclosure & Deterministic Governance**
 
-`Version v4.0.0` · `9 Orthogonal Skills` · `Context Budget <= 120 Lines/Skill` · `Runtime: defensive-cli` · `License: MIT`
+<p>
+  <a href="https://github.com/ROM4n2/defensive-skills/releases/tag/v4.0.0"><kbd>Version v4.0.0</kbd></a>
+  <kbd>9 Orthogonal Skills</kbd>
+  <kbd>Context Budget &lt;= 120 Lines/Skill</kbd>
+  <a href="https://github.com/ROM4n2/defensive-cli"><kbd>Runtime: defensive-cli</kbd></a>
+  <a href="LICENSE"><kbd>License: MIT</kbd></a>
+</p>
 
 [简体中文](README.md) | **English**
 
