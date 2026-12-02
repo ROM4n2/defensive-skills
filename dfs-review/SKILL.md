@@ -56,7 +56,7 @@ Perform strictly **read-only** semantic diff evaluations at Milestone or PR boun
   8. *Cancelled-context teardown* (closing DB/network write executed on already-cancelled `ctx`).
   9. *Progress / state semantics* (per-run deltas where consumers expect absolute state; broken `kill -9` / single-flight).
   10. *Quantity dimension / SSOT drift* (`ratio > 1` into `0..1`/`0..100%` sink without clamping; hardcoded report numbers).
-- Verify `Consumes:`/`Produces:` contract monotonicity, Deviation Table honesty, and explicit **Residual Unknowns**.
+- Verify `Consumes:`/`Produces:` contract monotonicity, Deviation Table honesty, and explicit **Residual Unknowns**. Before raising a Spec-violation Red Card against an ADR clause, check `plan_file` (resolved via `.dfs/contract.json`) for an explicit `## ADR Waivers` section.
 
 ### Step 4: Process Verdict & Lock Ledger
 - **`CLEAN PASS` / `APPROVED WITH NOTES`**: Record `dfs-cli ledger eval-pass --milestone <id> --verdict PASS --commit <sha>`.

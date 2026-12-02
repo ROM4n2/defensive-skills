@@ -22,7 +22,8 @@ Turn ambiguous ideas, architecture proposals, or technical unknowns into verifie
 3. **Dual-Lens Validation**: Evaluate both **User Value** (real pain vs imagined need, `<= 3` steps to value) and **Systems Rigor** (failure modes, concurrency, Ladder of Reuse: YAGNI -> Stdlib -> Existing deps -> Minimal build).
 4. **Anti-Fabrication**: Every external technical claim MUST carry a source tier (`A` primary / `B` authoritative secondary / `C` community), a resolvable locator (URL, `file:line`, or RFC), and a version/date pin — or be marked `UNVERIFIED` with the blocker stated.
 5. **Repo-Local MADR Discipline**: Use the repo's established ADR directory and naming/index convention if one already exists (e.g., `docs/decisions/`), defaulting to `{repo_root}/docs/adr/NNNN-<slug>.md` and `docs/adr/README.md` only when none exists. Record an ADR only for decisions that are hard to reverse, surprising without context, or involve genuine trade-offs. Always scan the active ADR directory on disk for existing numbered ADRs to compute `NNNN` — never guess from memory.
-6. **Zero Placeholders**: Approved specs and ADRs MUST contain zero `TODO`/`TBD` markers; explicitly quarantine unresolved items under `Fog of War` or `Out of Scope`.
+6. **Durable ADR Waivers**: Relaxing, narrowing, or waiving a mandatory clause of an already-committed ADR MUST NOT remain chat-only consensus. Record either a concise Amendment/Waiver in the ADR itself, or a durable `## ADR Waivers` block (`Waives: ADR-XXXX (<clause>) — <rationale>`) in the active `plan_file`.
+7. **Zero Placeholders**: Approved specs and ADRs MUST contain zero `TODO`/`TBD` markers; explicitly quarantine unresolved items under `Fog of War` or `Out of Scope`.
 
 ---
 
@@ -57,7 +58,8 @@ Full field evidence and the Frontier Round Protocol (1–2 numbered questions/ro
 ## Handoff Gate
 
 Once the user approves the spec, grill consensus, or ADR:
-- **Multi-file, interface, schema, or gate change**: Prompt `Spec/ADR approved. Proceed to dfs-plan to lock the implementation contract and verification commands?` -> hand off strictly to `dfs-plan`.
+- **Track 1 Combined Final Frontier + Plan Opt-In (no new/amended ADR)**: The final Frontier question prompt may include an explicit opt-in cue — replying with options alone outputs the consolidated Spec and pauses for confirmation; replying with options plus an explicit transition cue (e.g., `AA + plan` or `go`) locks the Spec and proceeds directly into `dfs-plan`.
+- **Track 2 / Multi-file, interface, schema, or gate change (ADR created or amended)**: Mandatory pause — prompt `Spec/ADR approved. Proceed to dfs-plan to lock the implementation contract and verification commands?` -> hand off strictly to `dfs-plan`.
 - **Single-file bounded tweak (zero interface/schema impact)**: Confirm scope in chat and proceed to `dfs-exec`.
 
 ---

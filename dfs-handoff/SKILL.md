@@ -34,7 +34,7 @@ Scan the session for points where the user redirected approach, constraints, or 
 Capture physical repository state (read-only):
 1. `git branch --show-current`, `git rev-parse HEAD` (`head_sha`), `git status --short`, and `git diff --stat`.
 2. Latest verified test/gate receipt (command, exit code, exact pass count — never invent or omit).
-3. Run `dfs-cli ledger status` if `.dfs/ledger.json` exists. **Reconcile explicitly**: flag any dirty files outside the active milestone's `files_allow`, any unpassed active milestone, or `rework_count > 0`. If `.dfs/ledger.json` is absent, set `ledger_milestone: none`.
+3. Run `dfs-cli ledger status` if `.dfs/ledger.json` exists. **Reconcile explicitly**: flag any dirty files outside the active milestone's `files_allow`, any unpassed active milestone, or `rework_count > 0`. Resolve any active Track L plan via `plan_file` in `.dfs/contract.json` (`.dfs/plans/...` before M1 promotion or `docs/plans/...` after archival). If `.dfs/ledger.json` is absent, set `ledger_milestone: none`.
 
 ### Phase 3: Atomic Rotation & `.dfs/handoff.md` Write
 1. Run `dfs-cli handoff rotate` (rolls existing `.dfs/handoff.md` -> `.dfs/handoff.prev.md` if present, ensuring `.dfs/` exists and printing `head_sha`, `branch`, and `ledger_milestone`).

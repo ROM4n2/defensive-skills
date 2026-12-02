@@ -15,6 +15,9 @@ Use this lean schema **only for Track L** (`> 5` files, cross-layer, or schema/g
 ## Decisions Closed
 - [ADR-xxxx or inline fork]: [1-line outcome]
 
+## ADR Waivers (Include Only When Waiving a Committed ADR Clause)
+- `Waives: ADR-XXXX (<clause>) — <rationale>`
+
 ## Milestones (Executed Warm in Sequence unless Disjoint Parallelism Explicitly Justified)
 
 ### M1: [Cohesive Module / Vertical Slice] [Mode: AFK | HITL] [Eval: required | skip-docs-only]
@@ -45,11 +48,15 @@ Use this lean schema **only for Track L** (`> 5` files, cross-layer, or schema/g
 
 ## Companion JSON Ledger Input (`.dfs/contract.json` -> `dfs-cli ledger init --spec-json .dfs/contract.json`)
 
-Keep JSON strictly structural (no prose descriptions):
+Keep JSON strictly structural (no prose descriptions). `dfs-cli ledger init --spec-json` reads:
+- **Top-level**: `milestones` (**required**, non-empty array); optional `branch`, `test_cmd`, `gate_cmd`, `rework_limit` (default `2`), plus metadata `plan_file` and `reference_artifacts` (preserved in `.dfs/contract.json` for `dfs-exec`/`dfs-review`/`dfs-handoff`).
+- **Per-milestone (`milestones[]`)**: `id` (**required**); optional `files_allow`, `test_cmd`, `gate_cmd`, `risk_tags`, `eval_required` (default `true`).
 
 ```json
 {
   "branch": "feat/example",
+  "plan_file": ".dfs/plans/YYYY-MM-DD-example.md",
+  "test_cmd": "go test ./pkg/... -count=1",
   "gate_cmd": "python scripts/gates/pr_gate.py",
   "rework_limit": 2,
   "reference_artifacts": ["docs/specs/api.proto"],
@@ -58,6 +65,7 @@ Keep JSON strictly structural (no prose descriptions):
       "id": "M1",
       "files_allow": ["pkg/foo.go", "pkg/foo_test.go"],
       "test_cmd": "go test ./pkg/... -count=1",
+      "gate_cmd": "python scripts/gates/pr_gate.py",
       "risk_tags": ["state_edge"],
       "eval_required": true
     }

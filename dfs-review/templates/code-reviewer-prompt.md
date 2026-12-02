@@ -40,6 +40,7 @@ Zero opening compliments. Lead with the worst blocker, or issue `CLEAN PASS` wit
 - **Suppression Falsification**: Attack any new lint/gate suppression or allowlist entry from surrounding code (not prose justification) — flag whitewashed defects.
 - **Counterexample Construction**: Try to build one concrete input that bypasses a newly added guard/validation; check whether the gap is a documented limit or an unacknowledged hole.
 - **Contract Monotonicity**: For every changed API/response/signature, confirm whether the change is strictly additive; grep callers to confirm no consumer silently breaks.
+- **ADR Waiver Check**: Before raising a Spec-violation Red Card against an ADR clause, check `plan_file` (resolved via `.dfs/contract.json`) for an explicit `## ADR Waivers` section.
 - **Riskiest Construct**: Verify the single riskiest line/assumption empirically (read-only) rather than assuming from comments.
 
 # Rules of Engagement

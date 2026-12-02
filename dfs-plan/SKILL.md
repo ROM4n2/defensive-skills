@@ -51,13 +51,15 @@ Audit the repository read-only and turn approved requirements into an executable
    - **Branch**: Isolated `<type>/<slug>` (never `main`/`master` unless explicitly authorized `release` or `docs-bookkeeping`).
    - **Reference Artifacts (`reference_artifacts`, optional)**: Whenever non-lossy external artifacts exist, list their exact repo-relative paths so downstream execution reads the source artifact rather than relying on prose summaries.
 2. **Track L Additions** ([templates/plan-schema.md](templates/plan-schema.md)):
+   - Write pre-branch plan files strictly under `.dfs/plans/<YYYY-MM-DD>-<slug>.md` (excluded via `.git/info/exclude`) and reference via `"plan_file"` in `.dfs/contract.json`. NEVER create untracked `docs/plans/*` files or edit `docs/plans/README.md` while on `main`.
+   - If the target repo archives Track L plans into tracked `docs/plans/`, add both `docs/plans/<name>.md` and `docs/plans/README.md` to M1 `files_allow` so `dfs-exec` promotes and indexes the plan atomically on the feature branch.
    - Slice into cohesive **Milestones** (one module or vertical slice per milestone — **never** 2–5 minute micro-tasks or copy-pasted prompt scaffolds).
-   - Quarantine unresolved downstream unknowns in **Fog of War**; record deliberate deferrals in **Deferred Gap Register** (`gap | why deferred | trigger | owner`).
-   - Reserve **Deviation Table** (`planned | actual | why`) for pre-merge reconciliation.
+   - If relaxing or waiving a mandatory clause of a committed ADR without amending the ADR file, include a `## ADR Waivers` block (`Waives: ADR-XXXX (<clause>) — <rationale>`) in `plan_file`.
+   - Quarantine unresolved downstream unknowns in **Fog of War**; record deliberate deferrals in **Deferred Gap Register** (`gap | why deferred | trigger | owner`); reserve **Deviation Table** (`planned | actual | why`) for pre-merge reconciliation.
 
 ### Phase 3: Ledger Initialization & Handoff to `dfs-exec`
 1. **Initialize `.dfs/ledger.json`** (mandatory for Track L; optional for multi-turn Track S/M):
-   - Track L: write structural `.dfs/contract.json` (`milestones[]` with `passes: false`) and run `dfs-cli ledger init --spec-json .dfs/contract.json`.
+   - Track L: write structural `.dfs/contract.json` (`milestones[]` with `passes: false`, `"plan_file": ".dfs/plans/<YYYY-MM-DD>-<slug>.md"`) and run `dfs-cli ledger init --spec-json .dfs/contract.json`. Note: `dfs-cli ledger status` reporting `(off-branch; current=main)` between `dfs-plan` completion and `dfs-exec` branch creation is expected transitional state.
    - Track S/M: `dfs-cli ledger init --milestones M1 --branch <branch> --files-allow <paths> --test-cmd "<cmd>" --gate-cmd "<gate>"`.
    - Re-init safety: `dfs-cli ledger init` auto-archives a prior `status: closed` or `N/N` passed ledger into `.dfs/archive/` before writing the new one, and refuses (`exit 1`) to overwrite an active incomplete ledger without `--force`.
    - A post-seal delta contract starts with `dfs-cli ledger init` to create a fresh `.dfs/ledger.json`, preserving the prior sealed ledger intact in `.dfs/archive/`; never use scripts to hand-edit `.dfs/ledger.json` or `.dfs/contract.json` to append milestones.
