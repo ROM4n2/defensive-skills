@@ -59,7 +59,10 @@ Perform strictly **read-only** semantic diff evaluations at Milestone or PR boun
 - Verify `Consumes:`/`Produces:` contract monotonicity, Deviation Table honesty, and explicit **Residual Unknowns**. Before raising a Spec-violation Red Card against an ADR clause, check `plan_file` (resolved via `.dfs/contract.json`) for an explicit `## ADR Waivers` section.
 
 ### Step 4: Process Verdict & Lock Ledger
-- **`CLEAN PASS` / `APPROVED WITH NOTES`**: Record `dfs-cli ledger eval-pass --milestone <id> --verdict PASS --commit <sha>`.
+- **`CLEAN PASS`**: Record `dfs-cli ledger eval-pass --milestone <id> --verdict PASS --commit <audited_sha>`.
+- **`APPROVED WITH NOTES`** (mutually exclusive binary fork):
+  - **Accept as-is (Default)**: Yellow Cards are non-blocking. Do NOT edit code; record `dfs-cli ledger eval-pass --milestone <id> --verdict PASS --commit <audited_sha>` against the exact audited SHA and log Yellow Cards as optional follow-ups.
+  - **Opt-in patch**: Any post-review code edit (even minor Yellow Card fixes) invalidates the prior `APPROVED WITH NOTES`. **NEVER** pass an unaudited SHA to `dfs-cli ledger eval-pass`; re-run `dfs-cli gate` and dispatch a fresh cold `dfs-review` (incremental diff + affected contracts) on the new `HEAD` before recording `eval-pass --commit <new_sha>`.
 - **`REJECTED (RED CARD)`**: Return `file:line` blockers and failure scenarios to caller (caller fixes via `dfs-exec` and re-runs `dfs-cli gate`). Route disputed or `UNVERIFIED` claims to [references/verify.md](references/verify.md) before patching.
 
 ---

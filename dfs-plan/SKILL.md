@@ -31,7 +31,7 @@ Audit the repository read-only and turn approved requirements into an executable
 - **Read-Only Planning**: Do NOT edit production source files during `dfs-plan`.
 - **Resolve Single Forks Inline**: If repo inspection uncovers an unexpected single architectural fork, ask the user **one concise question** with a `-> Recommended` option inline, record the answer under `Decisions Closed`, and continue planning. Do **not** bounce back to `dfs-spec` unless fundamental requirements collapse.
 - **Standards Fallback**: Honor repo-local linters, `AGENTS.md`, and `INVARIANTS.md` first. Consult `~/.config/dfs/standards/<lang>.md` **only** for touched languages lacking local rules.
-- **Sealed Ledger Rule**: A completed ledger (`N/N passed`) is sealed; multi-file follow-ups on the same branch MUST re-enter `dfs-plan` to lock a delta contract before editing, or close the ledger with `dfs-cli ledger close` once reviewed.
+- **Sealed Ledger Rule**: A completed ledger (`N/N passed`) is sealed. Direct `D1` (`dfs-cli ledger close` -> `dfs-cli ledger init --milestones D1`) is permitted ONLY for user-specified, non-architectural `<= 3`-file follow-ups; any multi-milestone, new interface/contract, or underspecified follow-up MUST re-enter `dfs-plan` to lock a delta contract.
 
 ---
 
@@ -55,7 +55,7 @@ Audit the repository read-only and turn approved requirements into an executable
    - If the target repo archives Track L plans into tracked `docs/plans/`, add both `docs/plans/<name>.md` and `docs/plans/README.md` to M1 `files_allow` so `dfs-exec` promotes and indexes the plan atomically on the feature branch.
    - Slice into cohesive **Milestones** (one module or vertical slice per milestone — **never** 2–5 minute micro-tasks or copy-pasted prompt scaffolds).
    - If relaxing or waiving a mandatory clause of a committed ADR without amending the ADR file, include a `## ADR Waivers` block (`Waives: ADR-XXXX (<clause>) — <rationale>`) in `plan_file`.
-   - Quarantine unresolved downstream unknowns in **Fog of War**; record deliberate deferrals in **Deferred Gap Register** (`gap | why deferred | trigger | owner`); reserve **Deviation Table** (`planned | actual | why`) for pre-merge reconciliation.
+   - Quarantine unresolved downstream unknowns in **Fog of War**; record deliberate deferrals in **Deferred Gap Register** (`gap | why deferred | trigger | owner`); backfill **Deviation Table** (`planned | actual | why`) immediately during execution inside private `.dfs/plans/<YYYY-MM-DD>-<slug>.md` (excluded from `files_allow` by `dfs-cli gate`, so zero `SCOPE_VIOLATION`; only tracked `docs/plans/...` after M1 archival are subject to `files_allow`).
 
 ### Phase 3: Ledger Initialization & Handoff to `dfs-exec`
 1. **Initialize `.dfs/ledger.json`** (mandatory for Track L; optional for multi-turn Track S/M):

@@ -71,6 +71,8 @@ Role: Read-Only Milestone Evaluator | Focus: Semantic Red Cards 6-10 & Contract 
 
 ## Review Output Format
 
+> **Yellow Card Policy**: Yellow Cards are non-blocking under `APPROVED WITH NOTES` (accept as-is and record `eval-pass` on the audited SHA, or patch -> re-run `dfs-cli gate` -> fresh cold `dfs-review` on the new `HEAD` before `eval-pass`).
+
 ```markdown
 # Code Evaluation Verdict: [REJECTED (RED CARD) | APPROVED WITH NOTES | CLEAN PASS]
 <!-- Add "(SINGLE-CONTEXT FALLBACK)" if run in-thread without subagent dispatch -->
