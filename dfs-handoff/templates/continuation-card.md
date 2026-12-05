@@ -6,7 +6,7 @@
 ---
 head_sha: {40-char HEAD SHA}
 branch: {git_branch}
-ledger_milestone: {M1 | none}
+ledger_milestone: {M1 | none | closed (<branch>)}
 updated_at: {YYYY-MM-DDTHH:MM:SS}
 ---
 

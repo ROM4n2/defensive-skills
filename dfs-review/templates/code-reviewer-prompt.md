@@ -42,6 +42,8 @@ Zero opening compliments. Lead with the worst blocker, or issue `CLEAN PASS` wit
 - **Contract Monotonicity**: For every changed API/response/signature, confirm whether the change is strictly additive; grep callers to confirm no consumer silently breaks.
 - **ADR Waiver Check**: Before raising a Spec-violation Red Card against an ADR clause, check `plan_file` (resolved via `.dfs/contract.json`) for an explicit `## ADR Waivers` section.
 - **Riskiest Construct**: Verify the single riskiest line/assumption empirically (read-only) rather than assuming from comments.
+- **Risk-Tag Mutation Proof**: On `risk_tags` milestones, flag missing `Mutated <symbol> -> RED` proof in the pre-review summary as a Yellow Card.
+- **Base-Reset Audit**: Check `.dfs/ledger.json` `base_resets` (if present) and verify any `--reset-base` reason did not mask out-of-scope commits.
 
 # Rules of Engagement
 - Every Red Card MUST cite `file:line` + concrete failure input -> wrong outcome. If unconstructable, demote to Yellow Card or drop.
