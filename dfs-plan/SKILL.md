@@ -26,6 +26,8 @@ Audit the repository read-only and turn approved requirements into an executable
 | **Track S/M** (Single-surface, `<= 5` files) | Bugfix, single module, bounded feature | **Inline Contract** in chat (no markdown plan doc) | Optional `dfs-cli ledger init --milestones M1 ...` |
 | **Track L** (`> 5` files, cross-layer, or schema/gate change) | Multi-milestone delivery | Lean milestone spec ([templates/plan-schema.md](templates/plan-schema.md)) | **Mandatory** `.dfs/ledger.json` (`passes: false` default-fail) |
 
+> **Escalation Precedence**: Matching **any** Track L dimension (`> 5` files, cross-layer/cross-boundary edits, or architectural/schema/contract changes) escalates the task to **Track L**; file count alone only differentiates Track S vs. Track M when zero Track L criteria apply.
+
 ## [MUST] Single-Direction Pipeline & Inline Fork Resolution
 
 - **Read-Only Planning**: Do NOT edit production source files during `dfs-plan`.
