@@ -36,6 +36,15 @@ venv/
 implementation_plan.md
 
 # ============================================================
+#  Internal decision records — private tooling / host-specific
+#  facts (local skill trees, model maps, Kanban/vault pilots).
+#  The public mirror ships only the 9 DFS skills and sanitized
+#  docs; keep these on disk but never publish them.
+#  Anchored so a future `docs/adr/` inside a skill is unaffected.
+# ============================================================
+/docs/adr/
+
+# ============================================================
 #  Generated per-machine state — kept on disk, never published.
 #  dfs-bootstrap writes these with {vault_root} RESOLVED to the
 #  local absolute path, so committing them would ship one

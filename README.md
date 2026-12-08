@@ -4,7 +4,7 @@
 
 **面向 AI 编码代理的 9 个正交 Markdown 技能 · 渐进式披露与确定性工程治理**
 
-[![Version](https://img.shields.io/badge/version-v4.0.0-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases/tag/v4.0.0)
+[![Version](https://img.shields.io/badge/version-v4.0.1-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases/tag/v4.0.1)
 ![Skills](https://img.shields.io/badge/skills-9%20Orthogonal-teal?style=flat-square)
 ![Context Budget](https://img.shields.io/badge/context%20budget-%3C%3D%20120%20Lines-6e40c9?style=flat-square)
 [![Runtime](https://img.shields.io/badge/runtime-defensive--cli-orange?style=flat-square)](https://github.com/ROM4n2/defensive-cli)
