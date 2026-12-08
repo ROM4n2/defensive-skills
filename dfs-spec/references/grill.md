@@ -78,7 +78,7 @@ Every Track 2 grill MUST interrogate these four defect classes (each previously 
 
 ## 5. Stage 3: Frontier Round Protocol
 
-Synthesize specialist and Stage 2.5 findings into **1–2 tight numbered decisions per round**:
+For the first round, ask what core value is lost if omitted and whether deletion or deferral beats adding scope; synthesize findings into **1–2 tight numbered decisions per round**:
 
 ```markdown
 [?] **Q1 - <Product / UX Decision>**: <Concise question exposing friction or value assumption>

@@ -25,6 +25,7 @@ Before pruning any worktree, verify no active `dfs-exec` parallel workstream sti
 
 ### Critical Windows / Worktree / Storage Traps
 - **Windows NTFS Junctions (`.dfs`, `.venv`)**: Unlink junctions first via `cmd /c rmdir "<worktree>\.dfs"` (NEVER `/s` on a junction, which traverses into the target) before `git worktree remove --force "<worktree>"`. If `git worktree remove` fails with `Filename too long`, it commonly indicates an unremoved junction; only after confirming junctions are unlinked, fall back to `cmd /c rmdir /s /q "\\?\<worktree>"` followed by `git worktree prune`.
+- **Per-Worktree `.dfs/` Isolation**: Never share `.dfs/` between Git worktrees through a junction or symlink; each worktree owns isolated `.dfs/` state. Only shared read-only/tool environments such as `.venv` may be linked when needed.
 - **Windows File-Lock Exit 255**: `git worktree remove --force` may exit `255` (`Permission denied`) while still deleting `.git/worktrees/<id>`. Check `git worktree list`; if unlisted, proceed to branch deletion and clean empty debris later.
 - **Stale CWD Exit 126 Recovery**: If the shell's tracked CWD sat inside a deleted worktree, recreate the empty path from explicit repo-root `workdir` (`mkdir -p <deleted>`), `cd <repo-root>`, then remove the empty dir.
 - **Worktree Isolation (`GOWORK=off`)**: Disable workspace resolution inside child worktrees so builds/tests do not hit parent modules.
