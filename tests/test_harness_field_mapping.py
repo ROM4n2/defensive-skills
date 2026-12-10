@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate frontmatter schema across the 9 DFS v4.0 skills — stdlib only."""
+"""Validate frontmatter schema across the 9 DFS v4.1 skills — stdlib only."""
 
 import pathlib
 import re

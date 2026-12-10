@@ -26,9 +26,9 @@ jobs:
         run: python -m pip install --upgrade pip pytest
       - name: Run pytest suite
         run: python -m pytest tests/ -q
-      - name: Structure gate
-        run: python scripts/check_repo_structure.py
-      - name: Hygiene gate
-        run: python scripts/check_repo_hygiene.py
+      - name: Install dfs-cli
+        run: python -m pip install "git+https://github.com/ROM4n2/defensive-cli"
+      - name: Repository gate
+        run: dfs-cli check --mode ci
       - name: Installer dry-run
         run: python install.py --target /tmp/dfs-install --mode copy --dry-run

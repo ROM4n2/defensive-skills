@@ -147,11 +147,10 @@ def _run_cmd(cmd: list[str], cwd: Path, label: str) -> None:
 
 
 def run_gates(target: Path, cli_repo: Path | None) -> None:
-    """Run repository structure, hygiene, and optional L1 eval gates."""
-    for script_name in ("check_repo_structure.py", "check_repo_hygiene.py"):
-        script = target / "scripts" / script_name
-        if script.is_file():
-            _run_cmd([sys.executable, str(script)], target, script_name)
+    """Run the dfs-cli CI gate (hygiene, structure, map freshness, leak) and optional L1 eval."""
+    if shutil.which("dfs-cli") is None:
+        raise SystemExit("[FAIL] dfs-cli not found on PATH; install it before syncing.")
+    _run_cmd(["dfs-cli", "check", "--mode", "ci"], target, "dfs-cli check --mode ci")
     if cli_repo is not None:
         eval_script = cli_repo / "evals" / "run_eval.py"
         if not eval_script.is_file():
@@ -171,13 +170,13 @@ def run_git_release(
     push: bool,
     release_notes: Path | None,
 ) -> None:
-    """Execute opt-in git stage, leak-check, commit, tag, push, and gh release."""
+    """Execute opt-in git stage, pre-commit gate, commit, tag, push, and gh release."""
     if branch:
         if not message:
             raise SystemExit("[FAIL] --branch requires --message for local commit")
         _run_cmd(["git", "checkout", branch], target, "git checkout")
         _run_cmd(["git", "add", "-A"], target, "git add")
-        _run_cmd(["dfs-cli", "leak-check", "--staged"], target, "dfs-cli leak-check")
+        _run_cmd(["dfs-cli", "check", "--mode", "pre-commit"], target, "dfs-cli check --mode pre-commit")
         _run_cmd(["git", "commit", "-m", message], target, "git commit")
     if tag:
         _run_cmd(["git", "tag", "-fa", tag, "-m", f"defensive-skills {tag}"], target, "git tag")
