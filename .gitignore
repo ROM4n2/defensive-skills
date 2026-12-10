@@ -1,8 +1,7 @@
 # ============================================================
-#  Sensitive credentials & secrets  (dfs-bootstrap §Phase 1)
-#  This block MUST stay byte-identical to REQUIRED_IGNORES
-#  in dfs-bootstrap/scripts/bootstrap.py (single source of truth).
-#  Do not reorder, do not comment out.
+#  Sensitive credentials & secrets
+#  Mirrors the leak patterns enforced by `dfs-cli check
+#  --mode pre-commit`. Do not reorder, do not comment out.
 # ============================================================
 config.yaml
 config.yml
@@ -45,19 +44,15 @@ implementation_plan.md
 /docs/adr/
 
 # ============================================================
-#  Generated per-machine state — kept on disk, never published.
-#  dfs-bootstrap writes these with {vault_root} RESOLVED to the
-#  local absolute path, so committing them would ship one
-#  machine's layout as if it were everyone's. Regenerate with
-#  dfs-bootstrap instead of tracking them.
+#  Per-machine state — kept on disk, never published.
+#  These files are generated with the local absolute layout
+#  resolved, so committing them would ship one machine's paths
+#  as if they were everyone's.
 #
-#  The leading "/" is load-bearing, not cosmetics. Unanchored,
-#  is case-insensitive on Windows, so it silently swallowed the
-#  shipped `dfs-bootstrap/templates/workmemory/`. A fresh clone
-#  then got a bootstrap.py that exits 2 with "template(s) missing",
-#  while every gate stayed green on the author's machine because
-#  the ignored files were sitting on disk. Keep this block rooted;
-#  tests/test_shipped_assets_tracked.py is the guard.
+#  The leading "/" is load-bearing, not cosmetics: unanchored,
+#  a bare name is case-insensitive on Windows and can silently
+#  swallow a shipped file with the same name. Keep this block
+#  rooted; tests/test_shipped_assets_tracked.py is the guard.
 # ============================================================
 /AGENTS.md
 /CLAUDE.md
@@ -70,15 +65,10 @@ implementation_plan.md
 /setup-trae-global.ps1
 
 # ============================================================
-#  Port-local runtime state
-#  routing.json holds YOUR tag→destination table (scripts/README.md);
-#  the ledger and transaction journal are per-project working state.
-#
-#  These stay UNANCHORED on purpose: the consolidator reads its
-#  personal routing.json from next to itself (ROUTING_DIR =
-#  Path(__file__).parent in scripts/vault-inbox-consolidate.py), so
-#  `routing.json` has to match inside scripts/ — anchoring it to
-#  `/routing.json` would stop ignoring a real personal config file.
+#  Local personal config (never shipped)
+#  These stay UNANCHORED on purpose: a personal routing table may
+#  sit next to whichever local script reads it, so `routing.json`
+#  has to match inside subdirectories too.
 # ============================================================
 routing.json
 .vault-tx/
