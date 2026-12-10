@@ -3,7 +3,7 @@ name: dfs-spec
 description: "Clarify ambiguous requirements, stress-test architecture proposals and trade-offs, research external libraries or APIs, or record an architecture decision (ADR) in docs/adr/ before planning. NOT for UI, visual, or styling design, multi-file implementation planning (use dfs-plan), writing code (use dfs-exec), debugging (use dfs-debug), or reviewing code diffs (use dfs-review)."
 license: MIT
 metadata:
-  version: 4.0.0
+  version: 4.1.0
   platforms: linux, macos, windows
   hermes:
     tags: [spec, requirements, architecture, trade-offs, research, adr, dual-lens]
@@ -71,7 +71,7 @@ Once the user approves the spec, grill consensus, or ADR:
 | *"The idea is obvious; I'll jump straight to scaffolding code."* | Speculative architecture and misaligned rework. | Stop before coding; obtain explicit human approval first. |
 | *"I'll dump 10 architectural questions at once to be thorough."* | Cognitive overload produces superficial answers. | Frontier Protocol: ask 1–2 numbered questions per round with `-> Recommended`. |
 | *"I'll skip proposing a recommendation to stay neutral."* | Decision paralysis; wastes human review cycles. | Always state a concrete `-> Recommended` option backed by YAGNI. |
-| *"I'll hand a multi-file approved spec straight to `dfs-exec`."* | Unverified file whitelist, phantom signatures, and missing gates. | Multi-file/interface/schema/gate work MUST route through `dfs-plan`. |
+| *"I'll hand a multi-file approved spec straight to `dfs-exec`."* | Unverified interfaces, phantom signatures, and missing verification targets. | Multi-file/interface/schema/gate work MUST route through `dfs-plan`. |
 | *"I remember this library API / last ADR number without checking."* | API drift, fabricated claims, and ADR numbering collisions. | Verify APIs via `context7`/`fetch` (Tier A) and scan `docs/adr/` on disk for `NNNN`. |
 | *"We can skip the ADR or leave edge cases TBD for coding."* | Decision evaporation and mid-implementation blocking bugs. | Track 2 grills MUST write `docs/adr/NNNN-*.md` with at least one discarded option and negative consequence; zero `TODO`/`TBD`. |
 

@@ -3,7 +3,7 @@ name: dfs-interview
 description: "Conduct a strictly read-only 1v1 technical interview mock drill and Socratic system-design defense with one question per turn, adaptive difficulty escalation, and a 4-dimension radar scorecard. NOT for designing real project specs or ADRs (use dfs-spec), reviewing code diffs (use dfs-review), debugging bugs (use dfs-debug), or modifying repository files (use dfs-exec)."
 license: MIT
 metadata:
-  version: 4.0.0
+  version: 4.1.0
   platforms: linux, macos, windows
   hermes:
     tags: [interview, technical-defense, socratic, system-design, drill]

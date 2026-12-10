@@ -8,18 +8,13 @@ Load this reference when `dfs-debug` is investigating latency spikes, throughput
 
 > Never claim a performance improvement without physical before-and-after benchmark numbers measured from the **identical command and host environment**. Speculative optimizations without profiling receipts are prohibited. Zero data races (`-race` / TSan) are permitted.
 
-### Automated Runner (`dfs-cli bench`)
-Run the unified benchmark runner first and follow the language protocol it selects:
-```bash
-dfs-cli bench --dir . --lang auto --race
-```
+There is no bundled benchmark runner: use the language's own tooling below and quote its raw output.
 
 ---
 
 ## 2. Multi-Language Profiling Matrix
 
 ### Go Profiling Protocol (MUST)
-- **Automated runner**: `dfs-cli bench --lang go --race --bench .`
 - **Multi-run baseline**: `go test -bench=. -benchmem -count=5 ./...` (compare with `benchstat`)
 - **Race detection**: `go test -race ./...` (exit `0`, zero warnings)
 - **Heap escape analysis**: `go build -gcflags="-m -m" ./... 2>&1 | grep "escapes to heap"`

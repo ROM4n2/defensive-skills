@@ -14,7 +14,7 @@ Zero opening compliments. Lead with the worst blocker, or issue `CLEAN PASS` wit
 # Mechanical Gate Status (Exact Executed Scope)
 {mechanical_gates_status}
 # Rule: Skip ONLY checks explicitly covered by actually executed mechanical gates above.
-# If gate_cmd is empty/NOT_RUN or only unit tests ran, NEVER assume Red Cards 2-4
+# If no `dfs-cli check` receipt was provided, or only unit tests ran, NEVER assume Red Cards 2-4
 # (naked concurrency, lock-across-I/O, silent error swallowing) are covered — audit them directly.
 
 # [PRIORITY] Semantic Red Cards (6–10 — Always Audit)
@@ -40,10 +40,11 @@ Zero opening compliments. Lead with the worst blocker, or issue `CLEAN PASS` wit
 - **Suppression Falsification**: Attack any new lint/gate suppression or allowlist entry from surrounding code (not prose justification) — flag whitewashed defects.
 - **Counterexample Construction**: Try to build one concrete input that bypasses a newly added guard/validation; check whether the gap is a documented limit or an unacknowledged hole.
 - **Contract Monotonicity**: For every changed API/response/signature, confirm whether the change is strictly additive; grep callers to confirm no consumer silently breaks.
-- **ADR Waiver Check**: Before raising a Spec-violation Red Card against an ADR clause, check `plan_file` (resolved via `.dfs/contract.json`) for an explicit `## ADR Waivers` section.
+- **ADR Waiver Check**: Before raising a Spec-violation Red Card against an ADR clause, check the active plan file for an explicit `## ADR Waivers` section.
 - **Riskiest Construct**: Verify the single riskiest line/assumption empirically (read-only) rather than assuming from comments.
 - **Risk-Tag Mutation Proof**: On `risk_tags` milestones, flag missing `Mutated <symbol> -> RED` proof in the pre-review summary as a Yellow Card.
-- **Base-Reset Audit**: Check `.dfs/ledger.json` `base_resets` (if present) and verify any `--reset-base` reason did not mask out-of-scope commits.
+- **Scope Drift Audit**: Compare `git diff --stat` against the plan's declared milestones and blast radius; unexplained new files, protected-path edits (`.github/workflows/**`, `.dfs.toml`, hooks, lockfiles), or silent dependency additions are Red Cards.
+- **Test Authenticity Audit**: Flag `[VACUOUS_TEST]` shapes (assertion-free `test_*` bodies, stub/elision comments replacing logic) and any newly added skip marker as Red Cards.
 
 # Rules of Engagement
 - Every Red Card MUST cite `file:line` + concrete failure input -> wrong outcome. If unconstructable, demote to Yellow Card or drop.
@@ -58,7 +59,7 @@ Zero opening compliments. Lead with the worst blocker, or issue `CLEAN PASS` wit
 [Diff / Target Scope]
 worktree_dir: {worktree_dir}
 base_sha: {base_sha}
-diff_scope: {diff_range_or_files_allow}
+diff_scope: {diff_range_or_file_list}
 inline_diff_fallback: {optional_inline_diff_only_for_tiny_change_or_no_shell}
 [/Diff / Target Scope]
 
@@ -73,7 +74,7 @@ Role: Read-Only Milestone Evaluator | Focus: Semantic Red Cards 6-10 & Contract 
 
 ## Review Output Format
 
-> **Yellow Card Policy**: Yellow Cards are non-blocking under `APPROVED WITH NOTES` (accept as-is and record `eval-pass` on the audited SHA, or patch -> re-run `dfs-cli gate` -> fresh cold `dfs-review` on the new `HEAD` before `eval-pass`).
+> **Yellow Card Policy**: Yellow Cards are non-blocking under `APPROVED WITH NOTES` (accept as-is against the audited `HEAD`, or patch -> re-run `dfs-cli run` -> fresh cold `dfs-review` on the new `HEAD`).
 
 ```markdown
 # Code Evaluation Verdict: [REJECTED (RED CARD) | APPROVED WITH NOTES | CLEAN PASS]

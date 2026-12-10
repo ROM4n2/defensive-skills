@@ -12,12 +12,12 @@ Load this reference when `dfs-ship` is cutting a semantic version release, draft
 Any commit made after audit re-opens audit. Verify on the exact `HEAD` to be tagged:
 1. **Clean Tree**: `git status --porcelain` is completely empty.
 2. **Exact CI Command & Target-Set Parity**: Run exact test, lint, and packaging/smoke commands copied from `.github/workflows/*.yml`. Record full output — NEVER pipe pass/fail summaries through `head`/`tail` (hides failures and masks exit codes).
-3. **Gate Coverage & Skip Audit**: List every gate and its actual coverage surface (a smoke build does not cover unit tests; N platform jobs cover only their own platform). Record `N passed / M skipped` with explicit skip reasons; investigate any unexplained skip increase.
+3. **Gate Coverage & Skip Audit**: Run `dfs-cli check --mode ci` (exit `0`) as the authoritative repo gate, then list every additional gate and its actual coverage surface (a smoke build does not cover unit tests; N platform jobs cover only their own platform). Record `N passed / M skipped` with explicit skip reasons; investigate any unexplained skip increase.
 4. **Security & Version SSOT Audit**: Run ecosystem audit (`govulncheck`, `pip-audit`, `cargo audit`, `npm audit`) or log missing scanner as an explicit gap. Enumerate every version surface (manifest, mobile `versionCode`, cache-buster, UI label, badges) and confirm derivation from one source of truth.
 
 ### Stage 2: Version Bump & Curated Changelog
-1. Draft commit groupings via `dfs-cli ship changelog --version X.Y.Z` (dry-run by default; inserts before first `##`/`###` semver heading without clobbering headers; UTF-8 safe on Windows).
-2. Hand-curate `CHANGELOG.md` per repository conventions; breaking API/data changes strictly mandate a **MAJOR** bump. Bump all version SSOT surfaces.
+1. Read the release range directly: `git log <last-tag>..HEAD --oneline` (fall back to `git log --oneline -n 50` on a first release) and group commits by Conventional Commit type (`feat`, `fix`, `perf`, `refactor`, `docs`, `chore`), promoting any `BREAKING CHANGE:` footer or `!` marker to a Breaking Changes entry.
+2. Hand-curate `CHANGELOG.md` per repository conventions, inserting the new section above the previous release heading without clobbering it; breaking API/data changes strictly mandate a **MAJOR** bump. Bump all version SSOT surfaces.
 
 ### Stage 3: Known Limitations & 4-Axis Rollback Brief
 Document **Known Limitations** (what this release does NOT fix, plus exact meaning of any moved metric) and a **4-Axis Rollback Brief** (every axis MUST carry a concrete command or explicit `N/A because ...`):

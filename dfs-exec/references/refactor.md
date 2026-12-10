@@ -38,7 +38,7 @@ A deep module exposes a minimal public surface backed by high-cohesion internals
 ### Step 4: Verify Green & Atomic Commit (MUST)
 1. Re-run the full test suite and verify exact passing count `N` (revert atomic edit immediately if broken).
 2. If symbols relocated across modules, run the **Post-Move Mock Reachability Guard** (§4).
-3. Commit atomically per concern (`delete`, `flatten`, `stdlib`, `deepen`). Run `dfs-cli gate` (and `dfs-review` at milestone/PR boundary when public contracts or module boundaries moved).
+3. Commit atomically per concern (`delete`, `flatten`, `stdlib`, `deepen`). Run `dfs-cli run` (and `dfs-review` at milestone/PR boundary when public contracts or module boundaries moved).
 
 ---
 

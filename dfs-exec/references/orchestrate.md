@@ -1,7 +1,7 @@
 # Orchestrate Mode: Escalation-Only Parallel Dispatch & Merge (`references/orchestrate.md`)
 
-Load this reference **ONLY** when triggered by one of two hard boundaries:
-1. `dfs-cli gate --milestone <id>` returns **`exit 3`** (`rework_count >= 2`) — stop brute-forcing in the warm main thread and isolate recovery with a fresh-context worker.
+Load this reference **ONLY** when triggered by one of these hard boundaries:
+1. The same milestone failed after **2** distinct fix attempts, or `dfs-cli check --mode stop` printed its consecutive-block stop directive — stop brute-forcing in the warm main thread and isolate recovery with a fresh-context worker.
 2. Work genuinely splits across **`>= 2` disjoint file subtrees** that benefit from concurrent isolated builders.
 
 > **Do NOT use** for sequential single-stream features (keep those in the warm `dfs-exec` loop to preserve prefix cache).
@@ -21,9 +21,9 @@ Load this reference **ONLY** when triggered by one of two hard boundaries:
 - **Single-Winner Lock & Cooperative Cancellation**: When racing or exploring in parallel, enforce a single-winner settlement lock and cancel losing subprocesses/RPCs cleanly so zero orphan processes linger.
 
 ### Runtime-Neutral Subagent Dispatch Contract
-1. **Runtime-neutral first**: `delegate_task` carrying goal, `files_allow`, and explicit instructions.
+1. **Runtime-neutral first**: `delegate_task` carrying goal, exclusive file ownership, and explicit instructions.
 2. **Claude Code / typed-agent fallback**: `invoke_subagent` with `subagent_type` only if the target agent exists; if absent, fall back to `delegate_task` / generic `self` worker (never silently pass an unresolvable `subagent_type`).
-3. **Read-Scope Disclosure**: State the target scope upfront; require workers to list any files read outside `files_allow` with a one-line reason, and forbid edits outside `files_allow`.
+3. **Read-Scope Disclosure**: State the target scope upfront; require workers to list any files read outside their owned files with a one-line reason, and forbid edits outside that ownership.
 
 ---
 
@@ -32,8 +32,8 @@ Load this reference **ONLY** when triggered by one of two hard boundaries:
 1. **Partition by FILE Before Dispatch**: Assign **exclusive write ownership per file** (publish owned vs forbidden table). Serialize any streams touching a shared file. Re-check ownership immediately if scope expands.
 2. **Construct Lean Briefs**: Use [templates/tdd-builder-prompt.md](../templates/tdd-builder-prompt.md). Cite the repo invariants anchor by path (never paste global rules); pass only task delta + blast-radius test list.
 3. **Serialize Shared Resources**: Run **one test process at a time** against shared DBs, sockets, caches, or working dirs to eliminate contention and false greens.
-4. **Verify Serially in Parent Tree Before Merge**: Re-run blast-radius tests serially in the parent checkout and run `dfs-cli gate --milestone <id>` (`exit 0`). For Track-3 or escalated builders, physically re-verify at least one claimed mutation failure verbatim before merge.
-5. **Terminal Adversarial Evaluation**: If `eval_required: true`, dispatch **1** read-only Evaluator via `dfs-review` (`dfs-review/templates/code-reviewer-prompt.md`) and record `dfs-cli ledger eval-pass`.
+4. **Verify Serially in Parent Tree Before Merge**: Re-run blast-radius tests serially in the parent checkout and run `dfs-cli run <target>` (`exit 0`). For Track-3 or escalated builders, physically re-verify at least one claimed mutation failure verbatim before merge.
+5. **Terminal Adversarial Evaluation**: Dispatch **1** read-only Evaluator via `dfs-review` (`dfs-review/templates/code-reviewer-prompt.md`) against the merged tree; the parent records the verdict and re-runs `dfs-cli run` on that exact `HEAD`.
 6. **Merge by Branch Ref & Clean Worktrees**: Cherry-pick via registered branch ref (not raw SHA), verify serial tests, delete child branch, and prune exact worktree ID.
 
 ---
@@ -47,7 +47,7 @@ Load this reference **ONLY** when triggered by one of two hard boundaries:
 5. **Re-Verify Prior Fixes Survived Restructuring**: After splits/moves, grep the parent tree for earlier batches' fixes to confirm none were dropped.
 6. **Phrase Premise-Dependent Instructions as Intent**: When instructing "do X because Y holds", tell the worker to verify Y in code first and report contradictions rather than blindly obeying X.
 7. **Mandate Base Branch Reset First**: Worktrees often spawn from default-branch HEAD (`main`/`master`). Mandate `git checkout <target-branch>` (or merge/rebase check) as the worker's very first command before reading or editing.
-8. **Bracket Hygiene & Boundary Sensing**: Use square-bracket section markers (`[AGENT_STATUS]`, `[Diff Content]`) rather than angle brackets (`<tag>`) that dispatchers reject as unexpanded templates. Instruct workers to report (never edit) contradictory comments or dead call sites spotted outside `files_allow`.
+8. **Bracket Hygiene & Boundary Sensing**: Use square-bracket section markers (`[AGENT_STATUS]`, `[Diff Content]`) rather than angle brackets (`<tag>`) that dispatchers reject as unexpanded templates. Instruct workers to report (never edit) contradictory comments or dead call sites spotted outside their owned files.
 
 ---
 
@@ -58,5 +58,5 @@ Load this reference **ONLY** when triggered by one of two hard boundaries:
 - **Cherry-Pick by Branch Ref, Not Raw SHA**: Raw SHAs can fail with `fatal: bad object` across unflushed worktrees. Always run `git cherry-pick <child-branch-ref>`, verify tests, then `git branch -D <child-branch-ref>`.
 - **Windows File-Lock Salvage Sequence**: Indexers or Python processes on Windows often lock `.worktrees/subagent-<id>`, causing `rm -rf` to fail with `Permission denied`. Run `git worktree prune`; once `git worktree list` shows only the parent checkout, Git state is clean — do not halt the pipeline.
 - **Inner-First Exact-ID Cleanup**: Parallel dispatches can nest worktrees (`.worktrees/A/.worktrees/B`). Remove inner before outer and prune by exact `<subagent-id>` — **never** run `rm -rf .worktrees/*` while siblings run. Deduplicate `.worktrees/` in `.gitignore` before committing.
-- **No Empty Turn on Dispatch or Re-Entry**: Emit a one-line status on dispatch, and execute the full closing cascade (`cherry-pick -> serial test -> dfs-cli gate -> worktree prune -> next step`) in one turn after Reviewer `PASS`.
+- **No Empty Turn on Dispatch or Re-Entry**: Emit a one-line status on dispatch, and execute the full closing cascade (`cherry-pick -> serial test -> dfs-cli run -> worktree prune -> next step`) in one turn after Reviewer `PASS`.
 - **Write-Warning Invalidation**: If the runtime logged any failed file write during a worker run, treat all numbers reported from that file as invalid and re-derive them in the parent tree. Reproduce unreproduced child findings before logging backlog items.

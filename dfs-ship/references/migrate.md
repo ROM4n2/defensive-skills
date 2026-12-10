@@ -6,7 +6,7 @@ Load this reference when `dfs-ship` is planning or auditing a database schema mi
 
 ## 1. The 4-Stage Migration Lifecycle
 
-`Stage 1: Risk & Lock Assessment` -> `Stage 2: Expand/Contract Plan` -> `Stage 3: N-1 Compatibility & Temporal Tests` -> `Stage 4: DDL Lint & Review`
+`Stage 1: Risk & Lock Assessment` -> `Stage 2: Expand/Contract Plan` -> `Stage 3: N-1 Compatibility & Temporal Tests` -> `Stage 4: DDL Self-Audit & Review`
 
 ### Stage 1: Scale & Lock Assessment
 1. Query table scale (`table_rows`, `data_length`, `index_length` via `information_schema.tables` or engine equivalent).
@@ -28,8 +28,19 @@ Load this reference when `dfs-ship` is planning or auditing a database schema mi
    - **Phase B — Interrupted / Partial Re-Run**: Seed mixed legacy rows (some populated, some `NULL`), execute migration/backfill **twice**, and assert: all recoverable `NULL` rows populate; already-populated rows remain untouched (zero double-writes); unrecoverable rows stay honest `NULL`.
    - **Phase C — Legacy N-1 Snapshot Restore**: Load an N-1 backup fixture and confirm startup/migration heals it cleanly without manual flag resets.
 
-### Stage 4: Static DDL Lint & Approval
-Run `dfs-cli ship ddl-lint <path_to_migration.sql> --dialect auto` (`exit 0`). Write the plan to `docs/migrations/YYYY-MM-DD-<name>.md` and obtain DBA review (`dfs-review` multi-domain seats if cross-layer) plus explicit human confirmation before execution.
+### Stage 4: Mandatory 5-Pattern DDL Self-Audit & Approval
+
+There is no DDL linter to run — **you are the linter**. Read every statement in the migration file and record an explicit pass/fail verdict for all five patterns in the plan document. Any hit forces an Expand/Contract rewrite before approval:
+
+| # | Hazardous Pattern | Verdict Rule | Production Failure Mode |
+|---|---|---|---|
+| 1 | `ADD COLUMN ... NOT NULL` without a default | FAIL -> add the column nullable (or with a benign constant default) first | Full-table rewrite; MySQL metadata lock / Postgres long `ACCESS EXCLUSIVE` hold |
+| 2 | Synchronous `DROP COLUMN` | FAIL -> defer to the Contract phase after N-1 is fully drained | N-1 binaries still read the column and crash mid-rolling-upgrade |
+| 3 | Synchronous `RENAME COLUMN` | FAIL -> add-new + dual-write + backfill + cut over | Old and new code disagree during the rollout window (read/write cliff) |
+| 4 | Non-concurrent index build (Postgres without `CONCURRENTLY`; MySQL without `ALGORITHM=INPLACE, LOCK=NONE`) | FAIL -> rewrite with the online/concurrent form | Blocks writes for the entire build duration |
+| 5 | Direct `DROP TABLE` | FAIL -> archive/rename first, drop only after a verified PITR backup | Irreversible data loss with no rollback path |
+
+Write the plan to `docs/migrations/YYYY-MM-DD-<name>.md` with the audit table filled in, then obtain DBA review (`dfs-review` multi-domain seats if cross-layer) plus explicit human confirmation before execution.
 
 ---
 
@@ -52,7 +63,16 @@ Shipping new write-path code does not heal historical rows on disk. Enforce all 
 # Database Migration Plan: [Migration Name]
 
 > **Engine**: [MySQL 8.0+ / PostgreSQL 15+ / SQLite 3] | **Tool**: [migrate / alembic / raw SQL]
-> **Table Volume**: [~X rows / ~Y GB] | **DDL Lint**: `dfs-cli ship ddl-lint` PASS (exit 0)
+> **Table Volume**: [~X rows / ~Y GB] | **DDL Self-Audit**: [5/5 cleared — list each verdict below]
+
+## 0. 5-Pattern DDL Self-Audit
+| # | Pattern | Found? | Evidence / Rewrite |
+|---|---|---|---|
+| 1 | `ADD COLUMN ... NOT NULL` without default | no | — |
+| 2 | Synchronous `DROP COLUMN` | no | — |
+| 3 | Synchronous `RENAME COLUMN` | no | — |
+| 4 | Non-concurrent index build | no | — |
+| 5 | Direct `DROP TABLE` | no | — |
 
 ## 1. Lock & Risk Assessment
 - **Algorithm / Lock**: [`ALGORITHM=INPLACE, LOCK=NONE` / `CONCURRENTLY`]

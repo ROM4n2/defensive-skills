@@ -10,7 +10,7 @@ Load this reference when authoring contract tests, auditing test quality against
 
 1. **Step 1 — Write Contract Tests First**: Author behavior-driven contract tests covering happy paths, error classification, and boundary extremes before production code. Follow repo-local test conventions first, falling back to `~/.config/dfs/standards/<lang>.md`.
 2. **Step 2 — Confirm Red Baseline**: Run `test_cmd` once. Confirm non-zero exit (`exit != 0`) matches missing behavior or unimplemented contract (not an accidental syntax typo).
-3. **Step 3 — Batch Minimal Implementation & Guard-Clause Flatten**: Implement minimal cohesive production code in the warm thread (YAGNI; Guard Clauses `<= 2` nesting levels). Run `test_cmd` and `dfs-cli gate --milestone <id>` until `exit 0` with quoted `Ran N tests` / pass count and zero skipped tests.
+3. **Step 3 — Batch Minimal Implementation & Guard-Clause Flatten**: Implement minimal cohesive production code in the warm thread (YAGNI; Guard Clauses `<= 2` nesting levels). Run the targeted command, then `dfs-cli run <target>` until `exit 0` with quoted `Ran N tests` / pass count and zero skipped tests.
 4. **Step 4 — Targeted Anti-Fake-Green Probe (Scoped, Not Ritual)**: Skip edit-break-revert mutation drills for routine linear code that already failed Step 2 on the exact assertion. Run a targeted probe **ONLY** when:
    - **Unexpected First-Run Green**: A new test passed in Step 2 before implementation existed; OR
    - **High-Risk Invariant Classes**: (a) corruption/deduplication guards (idempotency keys, accumulate vs replace), (b) state-machine transitions (`WHERE status IN (...)`), (c) error classification (permanent vs retryable), (d) human-input parsers (loosening parser by 1 char) or **numeric SSOT** emitters.
@@ -66,7 +66,7 @@ When test wall-clock time tempts `--no-verify`, build a tiered runner instead of
 
 ## 5. Acceptance Recipes A–E & Stage 2.5 Pre-Check (Physical Receipts)
 
-Exit code `0` proves "nothing crashed", not "the result is right". Before `eval-pass`:
+Exit code `0` proves "nothing crashed", not "the result is right". Before handing the milestone to `dfs-review`:
 - **Known Defect Classes Pre-Check**: Verify (1) permanent errors never masquerade as retryable `503`/`429`, (2) cancelled-context teardown uses a detached context, (3) progress counters report absolute state across resume/no-op, (4) no duplicated boundary rule can drift.
 - **Recipe A — Before/After Snapshot Regression (DB / Generated Files / Migrations)**: Capture read-only table row counts, aggregate sums, distinct versions, and output file SHA-256 before and after running. Unchanged counts/sums prove idempotency; identical SHA-256 proves behavior preservation; any unexpected key delta is a finding.
 - **Recipe B — State-Machine Kill/Resume Drill (Persistent Jobs)**:

@@ -11,7 +11,7 @@ Before modifying UI components, extract a concrete mapping from the mockup:
 
 ## 2. Pre-Gate Visual Parity Checklist
 
-Every item below MUST pass before running `dfs-cli gate --milestone <id>` on a UI milestone:
+Every item below MUST pass before running `dfs-cli run <target>` on a UI milestone:
 - [ ] **Color & Token Fidelity**: Exact hex colors, surfaces, borders, and opacities match the mockup (no approximate palette guesses).
 - [ ] **Proportions, Spacing & Radii**: Container proportions, grid/flex gaps, padding, and corner radii match the extracted values.
 - [ ] **Typography Hierarchy & Alignment**: Font sizes, weights, line-heights, text alignment, and truncation/wrapping match.

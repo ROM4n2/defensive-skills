@@ -31,11 +31,11 @@ Always inspect and record these **three high-cost gotcha classes** alongside sec
 
 ## 2. Returning to an Onboarded Repo (Diff-Verify, Do Not Rebuild)
 
-Check freshness first via `dfs-cli repo map-status --max-stale-commits 20`:
+Check freshness first via `dfs-cli check --only map-status --max-stale-commits 20`:
 - If `.dfs/repo-map.md` is fresh (`<= 20` commits behind `HEAD`):
   1. Re-run the baseline test command (the only state that drifts silently).
   2. Spot-check 3 `file:line` hops against current source; patch drifted lines in place rather than re-tracing the whole repo.
-- If `dfs-cli repo map-status` returns `exit 1` (**stale `> 20` commits** or missing): refresh moved hops, recompute file/test baselines, and update `generated_at_sha`.
+- If `dfs-cli check --only map-status` returns `exit 1` (**stale `> 20` commits** or missing): refresh moved hops, recompute file/test baselines, and update `generated_at_sha`.
 
 ---
 
@@ -75,4 +75,4 @@ captured_at: {YYYY-MM-DD}
 |---|---|---|
 | *"I'll infer architecture and test commands from memory."* | Stale dependencies and phantom paths break downstream plans. | Execute baseline test commands and cite physical `file:line` hops. |
 | *"Pytest failed with `ModuleNotFoundError` at root, so baseline is broken."* | False-positive broken baseline in monorepos. | Check subproject layout / `PYTHONPATH` before declaring failure. |
-| *"I'll re-read every file from scratch even though `.dfs/repo-map.md` exists."* | Wastes full context window reproducing an existing map. | Check `dfs-cli repo map-status`; diff-verify 3 hops and baseline when fresh. |
+| *"I'll re-read every file from scratch even though `.dfs/repo-map.md` exists."* | Wastes full context window reproducing an existing map. | Check `dfs-cli check --only map-status`; diff-verify 3 hops and baseline when fresh. |

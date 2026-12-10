@@ -6,7 +6,6 @@
 ---
 head_sha: {40-char HEAD SHA}
 branch: {git_branch}
-ledger_milestone: {M1 | none | closed (<branch>)}
 updated_at: {YYYY-MM-DDTHH:MM:SS}
 ---
 
@@ -14,8 +13,8 @@ updated_at: {YYYY-MM-DDTHH:MM:SS}
 
 ## Ground-Truth State
 - **Git**: `{branch}` @ `{short_sha}` | Working tree: `{clean | N modified, M untracked}`
-- **Ledger Reconciliation**: `{milestone status & rework_count, or "no active .dfs/ledger.json"}`
-- **Last Verified Receipt**: `{test_or_gate_cmd}` -> exit `{rc}` (`{pass_count}`)
+- **Last Verified Receipt**: `dfs-cli run {target}` -> exit `{rc}` (`{pass_count}`) @ tree `{short_tree_hash}` | or `unverified`
+- **Plan**: `{plan file path or "inline contract, no file"}`
 
 ## Completed (With Evidence)
 - {Verb + artifact + receipt}
@@ -36,7 +35,7 @@ updated_at: {YYYY-MM-DDTHH:MM:SS}
 
 ```markdown
 ### Breakpoint
-- `{branch}` @ `{short_sha}` | Ledger: `{M1 | none}` | Tests: `{N passed, exit 0}`
+- `{branch}` @ `{short_sha}` | Tests: `{N passed, exit 0 | unverified}`
 
 ### Done vs Next
 - Done: {verb + concise evidence}
@@ -46,6 +45,6 @@ updated_at: {YYYY-MM-DDTHH:MM:SS}
 - {concise confirmed correction, or "none"}
 
 ### Resume
-- State: `.dfs/handoff.md` (prev: `.dfs/handoff.prev.md`) | Ledger: `.dfs/ledger.json`
-> Resume `{project_name}` at `{next_task}`: read `.dfs/handoff.md` and run `dfs-cli ledger resume`.
+- State: `.dfs/handoff.md` (prev: `.dfs/handoff.prev.md`) | Plan: `{path or inline}`
+> Resume `{project_name}` at `{next_task}`: read `.dfs/handoff.md`, then run `dfs-cli run {next_target}`.
 ```
