@@ -30,6 +30,7 @@ Perform strictly **read-only** semantic diff evaluations at Milestone or PR boun
 |---|---|---|
 | Pure docs / metadata / comments (0 logic) | Inline hygiene check (no subagent) | Stay in `SKILL.md` |
 | Single-surface Milestone or PR | **1 Cold Read-Only Evaluator** (default) | [templates/code-reviewer-prompt.md](templates/code-reviewer-prompt.md) |
+| Acceptance, PR merge readiness, or receipt compatibility | **Independent Acceptance Evidence** | [references/acceptance.md](references/acceptance.md) |
 | Disputed / `UNVERIFIED` finding, backlog batch re-check, or counter-intuitive 0% eval result | **Physical Claim Verification** | [references/verify.md](references/verify.md) |
 | Diff spans `>= 2` orthogonal specialist surfaces (e.g. SQL + Concurrency + UI) | **Exception-Only Multi-Domain Audit (2–3 seats max)** | [references/team-seats.md](references/team-seats.md) |
 
@@ -41,7 +42,7 @@ Perform strictly **read-only** semantic diff evaluations at Milestone or PR boun
 
 ### Step 1: Locate Diff & Declare Mechanical Gate Scope
 - Pass `worktree_dir`, `base_sha`, and `diff_scope` so the Evaluator pulls `git diff --stat` and per-file `git diff` directly via read-only commands (eliminating paste-truncation blind spots). Inline-paste diffs ONLY for tiny changes (a few dozen lines) or environments lacking read-only shell access.
-- Attach the `dfs-cli run` receipt (exit `0`, quoted pass counts, tree hash from `<git-dir>/dfs-state.json`) and the exact `{mechanical_gates_status}` scope (e.g. full `check --mode ci` vs `check --mode pre-commit` vs unit tests only).
+- Attach executed checks with their exact commands, results, scope and tree/SHA. Label Builder `dfs-cli run` evidence as `quick`. For merge readiness, separately record independent acceptance on the tested candidate, or `unverified`; follow [references/acceptance.md](references/acceptance.md).
 
 ### Step 2: Pull Applicable Standards (Only Missing Delta)
 - Honor repo-local linters, `AGENTS.md`, and `INVARIANTS.md` first.
@@ -60,7 +61,7 @@ Perform strictly **read-only** semantic diff evaluations at Milestone or PR boun
 - Verify `Consumes:`/`Produces:` contract monotonicity, Deviation Table honesty, and explicit **Residual Unknowns**. Before raising a Spec-violation Red Card against an ADR clause, check the plan file for an explicit `## ADR Waivers` section.
 
 ### Step 4: Process Verdict & Hand Back
-- **`CLEAN PASS`**: Report the audited `HEAD` and diff scope. Nothing to record — the merge gate is the caller's green `dfs-cli run` on that same `HEAD`.
+- **`CLEAN PASS`**: Report the audited SHA and scope. A clean semantic review and a green Builder quick check do not establish merge readiness; use repository policy and independent acceptance evidence.
 - **`APPROVED WITH NOTES`** (mutually exclusive binary fork):
   - **Accept as-is (Default)**: Yellow Cards are non-blocking. Do NOT edit code; report them as optional follow-ups against the audited `HEAD`.
   - **Opt-in patch**: Any post-review code edit (even minor Yellow Card fixes) invalidates the prior `APPROVED WITH NOTES`. The caller must re-run `dfs-cli run` and dispatch a fresh cold `dfs-review` on the new `HEAD`.
@@ -86,4 +87,4 @@ Perform strictly **read-only** semantic diff evaluations at Milestone or PR boun
 - Binary verdict returned (`CLEAN PASS` | `APPROVED WITH NOTES` | `REJECTED (RED CARD)`) with zero performative compliments, explicit `Residual Unknowns`, and `file:line` + failure scenarios for every Red Card (marked `SINGLE-CONTEXT FALLBACK` if run in-thread).
 - For `verify` mode: every evaluated claim carries binary physical proof (`CONFIRMED` / `REFUTED` / `REGRADED` / `CLOSED`) with reproducible commands.
 - For `team-seats` mode: `<= 3` seats dispatched with artifact-based skip receipts, P0/P1 skeptic-verified, and collapsed findings `M < N`.
-- Verdict references the exact audited `HEAD`; no post-review code edit is left unreviewed.
+- Verdict references the exact audited `HEAD`; report acceptance separately and never carry either result over to an unverified new candidate.

@@ -13,7 +13,8 @@ updated_at: {YYYY-MM-DDTHH:MM:SS}
 
 ## Ground-Truth State
 - **Git**: `{branch}` @ `{short_sha}` | Working tree: `{clean | N modified, M untracked}`
-- **Last Verified Receipt**: `dfs-cli run {target}` -> exit `{rc}` (`{pass_count}`) @ tree `{short_tree_hash}` | or `unverified`
+- **Local Check**: `quick | local acceptance | unverified`; command, result, tree hash
+- **Independent Acceptance**: `passed | failed | unverified`; tested commit SHA, command/job, result, verifier and log link
 - **Plan**: `{plan file path or "inline contract, no file"}`
 
 ## Completed (With Evidence)
@@ -35,7 +36,7 @@ updated_at: {YYYY-MM-DDTHH:MM:SS}
 
 ```markdown
 ### Breakpoint
-- `{branch}` @ `{short_sha}` | Tests: `{N passed, exit 0 | unverified}`
+- `{branch}` @ `{short_sha}` | Quick: `{result | unverified}` | Acceptance: `{result | unverified}`
 
 ### Done vs Next
 - Done: {verb + concise evidence}
