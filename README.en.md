@@ -44,11 +44,14 @@ flowchart TD
 | Layer | Owns | Never Owns |
 |---|---|---|
 | **Skills (this repo)** | Intent routing, decomposition, root-cause reasoning, security boundaries, irreversible-operation confirmation | Runtime state, file whitelists, exit-code branch tables |
+| **Independent acceptance (CI / Verifier)** | Execute repository acceptance criteria against a candidate, reporting the tested SHA and result | Promote the Builder’s quick receipt or authorize a merge |
 | **`dfs-cli`** | `dfs-cli run` tree-hash receipt, `dfs-cli check` three progressive layers, `dfs-cli handoff`, `dfs-cli install` | Semantic judgement, architecture trade-offs, review verdicts |
 
 **The only rule an agent must remember**: before ending any turn with a dirty worktree, run `dfs-cli run` (or `dfs-cli run <target>`). Fix red code — never skip tests and never edit `.dfs.toml`, hooks, or CI config to force a pass. After three consecutive blocks, stop and report to the user.
 
 ---
+
+Ordinary `dfs-cli run` is local feedback, not acceptance or permission to merge. Report semantic review and independent acceptance separately. Probe actual CLI help before using acceptance flags; use the repository’s existing acceptance command or trusted CI on older versions. See [acceptance evidence](dfs-review/references/acceptance.md).
 
 ## Install & Verify
 

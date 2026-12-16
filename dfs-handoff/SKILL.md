@@ -18,7 +18,7 @@ Close a working session cleanly by reconciling physical Git state with the last 
 > **Hard Boundaries (MUST)**:
 > - Never auto-run repository maintenance (`dfs-repo` pruning) or `git push`.
 > - All handoff state lives strictly inside the untracked Private Zone `.dfs/` (excluded via `.git/info/exclude`; never add it to the tracked `.gitignore`). Zero tracked project pollution, zero external note systems.
-> - **Receipt-Optional**: When no `dfs-cli run` receipt exists for the current tree (`<git-dir>/dfs-state.json` missing or stale), handoff still succeeds — record `unverified` honestly instead of inventing a pass count.
+> - **Receipt-Optional**: Record quick checks and independent acceptance separately. If either is missing or stale, mark that field `unverified`; do not upgrade a local quick receipt to acceptance.
 
 ---
 
@@ -33,7 +33,7 @@ Scan the session for points where the user redirected approach, constraints, or 
 ### Phase 2: Ground-Truth Git & Receipt Reconciliation
 Capture physical repository state (read-only):
 1. `git branch --show-current`, `git rev-parse HEAD` (`head_sha`), `git status --short`, and `git diff --stat`.
-2. Latest verified receipt: the tree hash and `verified_at` from `<git-dir>/dfs-state.json` (`git rev-parse --git-dir`), the exact command (`dfs-cli run [target]`), exit code, and pass count — never invent or omit.
+2. Local evidence: reconcile the current tree with the most recent receipt in `<git-dir>/dfs-state.json` (`git rev-parse --git-dir`); record its scope, command, exit, and tree. For independent acceptance, separately record the exact tested commit, command, result, verifier/CI identity and log link. A local acceptance receipt alone does not prove independence.
 3. **Reconcile explicitly**: flag every dirty file that no longer matches the plan's declared scope, any protected-path edit (`.github/workflows/**`, `.dfs.toml`, hooks, lockfiles), and any dirty tree that was never verified. If the worktree changed after the last receipt, either run `dfs-cli run` now or record the state as `unverified`.
 
 ### Phase 3: Atomic Rotation & `.dfs/handoff.md` Write
@@ -52,7 +52,7 @@ Render the compact card from [templates/continuation-card.md](templates/continua
 | 4. Pointers & Resume Prompt | `<= 3` pointers | Point only to `.dfs/handoff.md`, the plan file, and the next `dfs-cli run` target |
 
 ### Phase 5: Physical Disk Verification (MUST)
-Run `dfs-cli handoff verify` (`exit 0`) to confirm `.dfs/handoff.md` exists on disk, carries a `head_sha` matching the current `HEAD` (short SHA prefixes accepted) and the current `branch`, and is excluded from Git tracking. Never assert artifacts landed without physical verification.
+Run `dfs-cli handoff verify` (`exit 0`) to confirm `.dfs/handoff.md` exists on disk, carries a `head_sha` matching the current `HEAD` (short SHA prefixes accepted) and the current `branch`, and is excluded from Git tracking; this checks the handoff file, not test or acceptance status. Never assert artifacts landed without physical verification.
 
 ---
 
@@ -70,7 +70,7 @@ Run `dfs-cli handoff verify` (`exit 0`) to confirm `.dfs/handoff.md` exists on d
 
 ## Checkable Completion Criterion
 
-- `git status --short`, `head_sha`, and the last `dfs-cli run` receipt (or an explicit `unverified` marker) physically reconciled.
+- `git status --short`, `head_sha`, and the separate local/independent evidence fields (or explicit `unverified` markers) physically reconciled.
 - Prior `.dfs/handoff.md` rotated to `.dfs/handoff.prev.md` (if present) and new `.dfs/handoff.md` written with `head_sha` + `branch` + `updated_at`.
 - `dfs-cli handoff verify` exited `0` confirming disk presence, header parity with `HEAD`/branch, and Git exclusion.
 - Terminal continuation card emitted at `<= 100` tokens with pointers only; zero maintenance/push side effects executed.

@@ -32,3 +32,30 @@ jobs:
         run: dfs-cli check --mode ci
       - name: Installer dry-run
         run: python install.py --target /tmp/dfs-install --mode copy --dry-run
+
+  acceptance-compatibility:
+    name: Acceptance contract (${{ matrix.os }}, ${{ matrix.profile }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        profile: [stable, acceptance]
+        include:
+          # v4.2.3 release; the second pin includes #6 and reports the same version string.
+          - profile: stable
+            cli_ref: 08c7bc34af2210a26ca4db3bdf725f83692187eb
+          - profile: acceptance
+            cli_ref: 03b2ef9fa104567cca5fb7126e3ed987b15f4218
+    env:
+      DFS_ACCEPTANCE_PROFILE: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned CLI and tests
+        run: python -m pip install pytest "git+https://github.com/ROM4n2/defensive-cli@${{ matrix.cli_ref }}"
+      - name: Exercise acceptance evidence contract
+        run: python -m pytest tests/acceptance_cli_contract.py -q

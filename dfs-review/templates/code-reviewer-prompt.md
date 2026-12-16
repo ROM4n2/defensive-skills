@@ -13,6 +13,8 @@ Zero opening compliments. Lead with the worst blocker, or issue `CLEAN PASS` wit
 
 # Mechanical Gate Status (Exact Executed Scope)
 {mechanical_gates_status}
+# Separate the semantic verdict from acceptance. Builder quick checks do not establish acceptance.
+# Report the tested candidate SHA and independent CI/Verifier result, or "unverified".
 # Rule: Skip ONLY checks explicitly covered by actually executed mechanical gates above.
 # If no `dfs-cli check` receipt was provided, or only unit tests ran, NEVER assume Red Cards 2-4
 # (naked concurrency, lock-across-I/O, silent error swallowing) are covered — audit them directly.

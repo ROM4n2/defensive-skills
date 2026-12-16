@@ -33,7 +33,7 @@ Load this reference **ONLY** when triggered by one of these hard boundaries:
 2. **Construct Lean Briefs**: Use [templates/tdd-builder-prompt.md](../templates/tdd-builder-prompt.md). Cite the repo invariants anchor by path (never paste global rules); pass only task delta + blast-radius test list.
 3. **Serialize Shared Resources**: Run **one test process at a time** against shared DBs, sockets, caches, or working dirs to eliminate contention and false greens.
 4. **Verify Serially in Parent Tree Before Merge**: Re-run blast-radius tests serially in the parent checkout and run `dfs-cli run <target>` (`exit 0`). For Track-3 or escalated builders, physically re-verify at least one claimed mutation failure verbatim before merge.
-5. **Terminal Adversarial Evaluation**: Dispatch **1** read-only Evaluator via `dfs-review` (`dfs-review/templates/code-reviewer-prompt.md`) against the merged tree; the parent records the verdict and re-runs `dfs-cli run` on that exact `HEAD`.
+5. **Terminal Adversarial Evaluation**: Dispatch **1** read-only Evaluator via `dfs-review` (`dfs-review/templates/code-reviewer-prompt.md`) against the merged tree; the parent records the verdict and re-runs `dfs-cli run` on that exact `HEAD`. These are worktree integration checks, not authorization to merge a PR; repository CI or an independent Verifier provides acceptance.
 6. **Merge by Branch Ref & Clean Worktrees**: Cherry-pick via registered branch ref (not raw SHA), verify serial tests, delete child branch, and prune exact worktree ID.
 
 ---
