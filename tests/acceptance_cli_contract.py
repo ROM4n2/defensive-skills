@@ -66,14 +66,41 @@ def candidate(tmp_path):
     return builder, sha, acceptance
 
 
+def verify_pi_and_stop_contract(repo, cli):
+    extension = repo / ".pi" / "extensions" / "dfs-cli.ts"
+    install = [cli, "install", "--agent", "pi"]
+    run(repo, [*install, "--dry-run"])
+    assert not extension.exists()
+    run(repo, install)
+    assert extension.is_file()
+    assert "[DFS-PI]" in extension.read_text(encoding="utf-8")
+    assert git(repo, "status", "--porcelain") == ""
+
+    tracked_file = repo / "subject.py"
+    original = tracked_file.read_bytes()
+    tracked_file.write_bytes(original + b"\n# unverified edit\n")
+    stop = [cli, "check", "--mode", "stop"]
+    receipt = repo / ".git" / "dfs-state.json"
+    assert not receipt.exists()
+    assert "1 passed" in run(repo, [cli, "run", "test_quick.py"])
+    assert not receipt.exists(), "targeted Python tests do not write a Stop receipt"
+    run(repo, stop, code=1)
+    assert "1 passed" in run(repo, [cli, "run"])
+    assert receipt.is_file()
+    run(repo, stop)
+    tracked_file.write_bytes(original)
+
+
 def test_documented_acceptance_path(candidate, tmp_path):
     builder, sha, acceptance = candidate
     cli = shutil.which("dfs-cli")
     assert cli, "compatibility job must install its pinned CLI"
     profile = os.environ["DFS_ACCEPTANCE_PROFILE"]
-    assert profile in {"stable", "acceptance"}
-    assert ("--acceptance" in run(builder, [cli, "run", "--help"])) == (profile == "acceptance")
-    assert ("--require-acceptance" in run(builder, [cli, "check", "--help"])) == (profile == "acceptance")
+    assert profile in {"stable", "acceptance", "pi"}
+    assert ("--acceptance" in run(builder, [cli, "run", "--help"])) == (profile != "stable")
+    assert ("--require-acceptance" in run(builder, [cli, "check", "--help"])) == (profile != "stable")
+    if profile == "pi":
+        verify_pi_and_stop_contract(builder, cli)
     assert "1 passed" in run(builder, [cli, "run"])
     assert (builder / ".git" / "dfs-state.json").is_file()
 

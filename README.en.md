@@ -4,7 +4,7 @@
 
 **9 Orthogonal Markdown Skills for AI Coding Agents · Semantic Decisions + Invisible Mechanical Gates**
 
-[![Version](https://img.shields.io/badge/version-v4.1.0-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases)
+[![Version](https://img.shields.io/badge/version-v4.1.1-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases)
 ![Skills](https://img.shields.io/badge/skills-9%20Orthogonal-teal?style=flat-square)
 ![Context Budget](https://img.shields.io/badge/context%20budget-%3C%3D%20120%20Lines-6e40c9?style=flat-square)
 [![Runtime](https://img.shields.io/badge/runtime-defensive--cli-orange?style=flat-square)](https://github.com/ROM4n2/defensive-cli)
@@ -47,7 +47,7 @@ flowchart TD
 | **Independent acceptance (CI / Verifier)** | Execute repository acceptance criteria against a candidate, reporting the tested SHA and result | Promote the Builder’s quick receipt or authorize a merge |
 | **`dfs-cli`** | `dfs-cli run` tree-hash receipt, `dfs-cli check` three progressive layers, `dfs-cli handoff`, `dfs-cli install` | Semantic judgement, architecture trade-offs, review verdicts |
 
-**The only rule an agent must remember**: before ending any turn with a dirty worktree, run `dfs-cli run` (or `dfs-cli run <target>`). Fix red code — never skip tests and never edit `.dfs.toml`, hooks, or CI config to force a pass. After three consecutive blocks, stop and report to the user.
+**Daily rule**: use `dfs-cli run <target>` for fast feedback, then run bare `dfs-cli run` before ending a turn with changes to refresh Stop's tree-hash receipt. A passing targeted run does not guarantee that receipt. Fix failures, never skip tests or change the gate to force a pass, and report failure once the host's retry limit is reached.
 
 ---
 
@@ -68,7 +68,7 @@ python install.py --target ~/.claude/skills --dry-run
 
 # Install into a harness skills directory
 python install.py --target ~/.claude/skills          # Claude Code
-python install.py --target ~/.agents/skills          # Codex / OpenCode / generic agents
+python install.py --target ~/.agents/skills          # Codex / OpenCode / Pi / generic agents
 
 # Options: --mode copy|link (copy on Windows, link on Unix), --force (replace existing dirs)
 ```
@@ -79,8 +79,12 @@ python install.py --target ~/.agents/skills          # Codex / OpenCode / generi
 pip install "git+https://github.com/ROM4n2/defensive-cli"
 
 dfs-cli install --dry-run          # preview: overlay pre-commit hook chaining your existing hooks
-dfs-cli install --agent claude     # also write the agent Stop hook
+# Choose the command for your host:
+dfs-cli install --agent claude     # Claude Code Stop hook
+dfs-cli install --agent pi         # Pi project extension (dfs-cli v4.3.0+)
 ```
+
+After trusting the project extension, reload extensions or restart the Pi session. Skills and gates are installed separately; see [Pi setup and verdicts](dfs-repo/references/bootstrap.md#pi-stop-integration).
 
 ### Run the repository self-check
 

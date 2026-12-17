@@ -3,7 +3,7 @@ name: dfs-debug
 description: "Diagnose and fix reproducible failures, stack traces, failing tests, performance bottlenecks, SQL slow queries, data races, and production incidents with containment and regression tests. NOT for new feature implementation or structural refactoring (use dfs-exec), architecture specs (use dfs-spec), multi-file planning (use dfs-plan), or read-only diff review (use dfs-review)."
 license: MIT
 metadata:
-  version: 4.1.0
+  version: 4.1.1
   platforms: linux, macos, windows
   hermes:
     tags: [debugging, root-cause, reproduction, performance, profiling, race-detection, incident-response]

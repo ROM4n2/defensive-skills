@@ -3,7 +3,7 @@ name: dfs-plan
 description: "Plan a feature or multi-file change by auditing the repository read-only and locking an implementation contract (module boundaries, interfaces, test list, verification targets) before editing code. NOT for open-ended ideation or architectural trade-off debates (use dfs-spec), writing production code (use dfs-exec), root-cause debugging (use dfs-debug), or code review (use dfs-review)."
 license: MIT
 metadata:
-  version: 4.1.0
+  version: 4.1.1
   platforms: linux, macos, windows
   hermes:
     tags: [planning, contract, repo-audit, milestones, test-targets]

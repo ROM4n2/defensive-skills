@@ -3,7 +3,7 @@ name: dfs-handoff
 description: "Wrap up a working session by reconciling git status and diff with the last verified test receipt, rotating .dfs/handoff.md to .dfs/handoff.prev.md, capturing confirmed session corrections, and emitting a compact continuation card under 100 tokens. NOT for repository maintenance or worktree pruning (use dfs-repo), writing code (use dfs-exec), code review (use dfs-review), or release tagging (use dfs-ship)."
 license: MIT
 metadata:
-  version: 4.1.0
+  version: 4.1.1
   platforms: linux, macos, windows
   hermes:
     tags: [handoff, session-end, continuation-card, state-reconciliation]

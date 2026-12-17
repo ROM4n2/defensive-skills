@@ -27,7 +27,7 @@ Always refuse a subdirectory target; governance initializes strictly at reposito
 `core.hooksPath` accepts only one directory. Repointing it by hand silently disables the repository's tracked `.githooks/` or `.husky/` checks.
 
 1. **Preview first**: run `dfs-cli install --dry-run` (or `--print` for the Stop-hook snippet) and show the user exactly which hooks will be mounted and which upstream hooks will be chained.
-2. **Install**: `dfs-cli install [--target <dir>] [--agent none|claude]` mounts an **overlay** `pre-commit` hook that calls `dfs-cli check --mode pre-commit` and then forwards to the repository's existing hook, propagating its exit code. It copies **zero** scripts into the repo — the hook calls the `dfs-cli` on `PATH`.
+2. **Install**: `dfs-cli install [--target <dir>] [--agent none|claude|pi]` mounts an **overlay** `pre-commit` hook that calls `dfs-cli check --mode pre-commit` and then forwards to the repository's existing hook, propagating its exit code. The Git hook is kept in repository Git metadata. Host-specific options can also write project-local Stop wiring.
 3. **Chaining rules**:
    - Fast local checks run first, then the upstream hook — never the reverse (an upstream failure must not mask a leaked secret).
    - `pre-push` receives refs on `stdin` exactly once; the installer caches `stdin` so both stages read every ref line.
@@ -36,11 +36,17 @@ Always refuse a subdirectory target; governance initializes strictly at reposito
 
 ---
 
+### Pi Stop integration
+
+Use dfs-cli v4.3.0 or later and preview `dfs-cli install --agent pi --dry-run` before installing. `dfs-cli install --agent pi` writes `.pi/extensions/dfs-cli.ts` in the project; it does not install the skills. Check that Pi trusts the project extension, then reload extensions or restart the session.
+
+In dfs-cli v4.3.0, the Pi extension allows at most one corrective retry. Automation should read the final `[DFS-PI]` verdict from stderr: only `pass` is success; `blocked`, `unavailable`, or a missing marker are not. Pi can exit 0 with a blocked verdict; already streamed output is not withdrawn. This is not the same as the CLI's default three-block directive or independent repository acceptance.
+
 ## 3. One Gate, Three Progressive Layers (`dfs-cli check`)
 
 | Layer | Trigger | Covers |
 |---|---|---|
-| `--mode stop` | Agent `Stop` hook | Protected paths, diff budget, newly added skip markers, tree-hash receipt parity, 3-strike stop directive |
+| `--mode stop` | Agent `Stop` hook | Protected paths, diff budget, newly added skip markers, tree-hash receipt parity, CLI stop directive (host retry caps differ) |
 | `--mode pre-commit` | Git `pre-commit` hook | Staged anti-leak (`[LINE]`, `[NAME]`, `[MAGIC]`, `[EOL]`, `[ABS_PATH]`), `.dfs/` isolation, staged hygiene (`[CONFLICT]`, size/line budgets, host paths, syntax) |
 | `--mode ci` | Remote CI | Full-repository hygiene, whole-graph Python AST structure (`[CYCLE]`, `[FANOUT]`, `[FUNC_LEN]`, `[NEST]`, `[CLASS]`, `[STUB]`, `[VACUOUS_TEST]`), repo-map freshness, full leak scan |
 | `--mode pre-push` | Optional local pre-push | Commit-diff and commit-message leak scan with a fail-closed `--budget-s` (default `180s`) |
