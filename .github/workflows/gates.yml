@@ -41,13 +41,16 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        profile: [stable, acceptance]
+        profile: [stable, acceptance, pi]
         include:
           # v4.2.3 release; the second pin includes #6 and reports the same version string.
           - profile: stable
             cli_ref: 08c7bc34af2210a26ca4db3bdf725f83692187eb
           - profile: acceptance
             cli_ref: 03b2ef9fa104567cca5fb7126e3ed987b15f4218
+          # v4.3.0 release, including the Pi extension.
+          - profile: pi
+            cli_ref: e76e3ee985475827cb9e20699ba260885bf2118a
     env:
       DFS_ACCEPTANCE_PROFILE: ${{ matrix.profile }}
     steps:

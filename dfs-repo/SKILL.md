@@ -3,7 +3,7 @@ name: dfs-repo
 description: "Initialize repository governance and chained local anti-leak hooks (overlay default or neutral owned scaffold), onboard an unfamiliar codebase into .dfs/repo-map.md, prune leftover worktrees and branches safely, or codify recurring defects into 0-token mechanical gates. NOT for feature design (use dfs-spec), pre-code task contracts (use dfs-plan), feature coding or refactoring (use dfs-exec), debugging bugs (use dfs-debug), code review (use dfs-review), or DB migrations and releases (use dfs-ship)."
 license: MIT
 metadata:
-  version: 4.1.0
+  version: 4.1.1
   platforms: linux, macos, windows
   hermes:
     tags: [repo-governance, hooks, anti-leak, onboarding, worktree-maintenance, mechanical-gates]
@@ -40,7 +40,7 @@ Govern repository hygiene, local hook chains, codebase onboarding maps, worktree
 
 ## Unified Governance CLI (`dfs-cli`)
 
-- **Install / chain hooks**: `dfs-cli install [--target <dir>] [--agent none|claude] [--dry-run] [--print]` — mounts the overlay `pre-commit` hook, chains existing hooks, and writes the Agent `Stop` hook config. Copies zero scripts into the repo.
+- **Install / chain hooks**: `dfs-cli install [--target <dir>] [--agent none|claude|pi] [--dry-run] [--print]` — mounts the overlay Git hook and optionally writes host-local Stop wiring. Pi requires dfs-cli v4.3.0+ and writes `.pi/extensions/dfs-cli.ts`; see [setup and verdicts](references/bootstrap.md#pi-stop-integration).
 - **Progressive gate**: `dfs-cli check --mode stop|pre-commit|ci|pre-push` with `--only hygiene|structure|map-status|leak` for single-step debugging, `--emit-baseline` / `--ratchet-guard` for debt baselines, and `--budget-s` / `--range` for pre-push scans.
 - **Verify**: `dfs-cli run [target]` for the test baseline; `dfs-cli check --only map-status` for repo-map freshness.
 

@@ -4,7 +4,7 @@
 
 **面向 AI 编码代理的 9 个正交 Markdown 技能 · 语义决策 + 隐形机械门禁**
 
-[![Version](https://img.shields.io/badge/version-v4.1.0-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases)
+[![Version](https://img.shields.io/badge/version-v4.1.1-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases)
 ![Skills](https://img.shields.io/badge/skills-9%20Orthogonal-teal?style=flat-square)
 ![Context Budget](https://img.shields.io/badge/context%20budget-%3C%3D%20120%20Lines-6e40c9?style=flat-square)
 [![Runtime](https://img.shields.io/badge/runtime-defensive--cli-orange?style=flat-square)](https://github.com/ROM4n2/defensive-cli)
@@ -47,7 +47,7 @@ flowchart TD
 | **独立验收（CI / Verifier）** | 针对候选提交执行仓库明确的验收标准，报告实际测试的 SHA 与结果 | 用 Builder 的快速回执代替验收，或自行授权合并 |
 | **`dfs-cli`** | `dfs-cli run` 树哈希回执、`dfs-cli check` 三层渐进门禁、`dfs-cli handoff`、`dfs-cli install` | 语义判断、架构取舍、代码审查结论 |
 
-**代理侧唯一日常规则**：每轮结束前，工作区有任何改动就跑一次 `dfs-cli run`（或 `dfs-cli run <target>`）；红了就修，不要跳过测试，也不要改 `.dfs.toml`、钩子或 CI 配置；连续三次被拦立即停下来向用户汇报。
+**代理侧日常规则**：开发时用 `dfs-cli run <target>` 快速反馈；有改动的回合结束前运行无目标的 `dfs-cli run`，更新 Stop 门禁使用的树哈希回执。定向测试通过不保证写入该回执。红了就修，不要跳过测试，也不要改配置绕过门禁；达到当前宿主的重试上限时报告未通过。
 
 ---
 
@@ -68,7 +68,7 @@ python install.py --target ~/.claude/skills --dry-run
 
 # 安装到指定代理技能目录
 python install.py --target ~/.claude/skills          # Claude Code
-python install.py --target ~/.agents/skills          # Codex / OpenCode / 通用代理
+python install.py --target ~/.agents/skills          # Codex / OpenCode / Pi / 通用代理
 
 # 常用参数：--mode copy|link（Windows 默认 copy，Unix 默认 link）、--force（覆盖已有目录）
 ```
@@ -79,8 +79,12 @@ python install.py --target ~/.agents/skills          # Codex / OpenCode / 通用
 pip install "git+https://github.com/ROM4n2/defensive-cli"
 
 dfs-cli install --dry-run          # 预览：overlay pre-commit 钩子 + 链式串联原有钩子
-dfs-cli install --agent claude     # 同时写入 Agent Stop 钩子
+# 按宿主选择一条：
+dfs-cli install --agent claude     # Claude Code Stop 钩子
+dfs-cli install --agent pi         # Pi 项目扩展（dfs-cli v4.3.0+）
 ```
+
+Pi 在确认信任该项目的扩展后，重新加载扩展或重启会话。技能与门禁分别安装；详见 [Pi 接入与结果判定](dfs-repo/references/bootstrap.md#pi-stop-integration)。
 
 ### 运行仓库自检
 

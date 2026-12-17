@@ -3,7 +3,7 @@ name: dfs-review
 description: "Run a strictly read-only semantic diff review, verify audit claims with physical evidence, or coordinate a bounded 2-3 specialist audit on multi-domain changes before merge. NOT for editing code or applying fixes (use dfs-exec), diagnosing runtime failures or outages (use dfs-debug), pre-code planning (use dfs-plan), or designing new architecture (use dfs-spec)."
 license: MIT
 metadata:
-  version: 4.1.0
+  version: 4.1.1
   platforms: linux, macos, windows
   hermes:
     tags: [code-review, evaluator, read-only, verification, red-card, multi-domain-audit]
