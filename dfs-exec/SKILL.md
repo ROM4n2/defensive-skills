@@ -1,6 +1,6 @@
 ---
 name: dfs-exec
-description: "Implement approved features or locked plans, write contract-first tests (TDD), or perform pure structural refactoring without changing external behavior; enforces minimal-diff discipline, background gates, and escalation-only parallel workers. NOT for requirements discovery or ADRs (use dfs-spec), pre-code repository planning (use dfs-plan), investigating unknown bugs or outages (use dfs-debug), or standalone code review (use dfs-review)."
+description: "Load ONLY when executing an already-locked plan/contract (from dfs-plan) or performing a pure behavior-preserving structural refactor. Enforces minimal diffs, test-first RED->GREEN discipline, bare `dfs-cli run` Stop receipts, and cold read-only review. (For new features or multi-file changes without a locked plan: load dfs-plan first; for bug triage: use dfs-debug.)"
 license: MIT
 metadata:
   version: 4.1.1
