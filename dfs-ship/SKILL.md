@@ -3,7 +3,7 @@ name: dfs-ship
 description: "Plan zero-downtime database schema migrations (Expand/Contract with a mandatory DDL self-audit), assess dependency upgrade breaking changes across intermediate versions, or execute semantic release checklists, changelogs, tagging, and post-release verification. NOT for feature architecture (use dfs-spec), general implementation planning (use dfs-plan), writing feature code (use dfs-exec), debugging bugs (use dfs-debug), code review (use dfs-review), or git hook and worktree governance (use dfs-repo)."
 license: MIT
 metadata:
-  version: 4.1.1
+  version: 4.2.0
   platforms: linux, macos, windows
   hermes:
     tags: [migration, ddl, zero-downtime, dependency-upgrade, release, semver, changelog]

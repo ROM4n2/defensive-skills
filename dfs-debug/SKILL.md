@@ -3,7 +3,7 @@ name: dfs-debug
 description: "Load FIRST before editing whenever fixing a bug report, failing test, stack trace, edge-case/boundary failure, hang, data race, performance regression, or production incident. Enforces repro-before-fix, surgical patches, regression tests, and bare `dfs-cli run` verification. (Not for new features: use dfs-plan/dfs-exec; not for read-only review: use dfs-review.)"
 license: MIT
 metadata:
-  version: 4.1.1
+  version: 4.2.0
   platforms: linux, macos, windows
   hermes:
     tags: [debugging, root-cause, reproduction, performance, profiling, race-detection, incident-response]

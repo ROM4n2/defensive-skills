@@ -3,7 +3,7 @@ name: dfs-exec
 description: "Load ONLY when executing an already-locked plan/contract (from dfs-plan) or performing a pure behavior-preserving structural refactor. Enforces minimal diffs, test-first RED->GREEN discipline, bare `dfs-cli run` Stop receipts, and cold read-only review. (For new features or multi-file changes without a locked plan: load dfs-plan first; for bug triage: use dfs-debug.)"
 license: MIT
 metadata:
-  version: 4.1.1
+  version: 4.2.0
   platforms: linux, macos, windows
   hermes:
     tags: [execution, tdd, refactoring, warm-loop, orchestration]

@@ -3,7 +3,7 @@ name: dfs-plan
 description: "Load FIRST before editing whenever adding a new feature, CLI flag, config option, schema/state field, or making a multi-file/cross-module change without an existing locked plan. Locks interfaces, edge-case tests, and verification target before code, with a Track 0 fast-path for localized 1-2 file fixes. (Not for single-file bug triage: use dfs-debug; not for already-locked plans or pure refactoring: use dfs-exec; not for read-only review: use dfs-review.)"
 license: MIT
 metadata:
-  version: 4.1.1
+  version: 4.2.0
   platforms: linux, macos, windows
   hermes:
     tags: [planning, contract, repo-audit, milestones, test-targets]
