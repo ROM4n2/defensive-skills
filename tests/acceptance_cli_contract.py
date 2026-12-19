@@ -9,7 +9,6 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-import sys
 
 import pytest
 
@@ -35,17 +34,24 @@ def git(repo, *args):
     return run(repo, ["git", *args]).strip()
 
 
-@pytest.fixture
-def candidate(tmp_path):
-    builder = tmp_path / "builder"
-    builder.mkdir()
-    quick = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_quick.py"]
-    acceptance = [*quick, "test_acceptance.py"]
-    (builder / ".dfs.toml").write_text(
+def write_test_config(repo, quick, acceptance):
+    # Both commands are committed. Resolve pytest at runtime, never embed the host venv.
+    for command in (quick, acceptance):
+        assert not any(Path(arg).is_absolute() for arg in command), command
+    (repo / ".dfs.toml").write_text(
         f"[tests]\ncommand = {json.dumps(quick)}\n"
         f"acceptance_command = {json.dumps(acceptance)}\n",
         encoding="utf-8",
     )
+
+
+@pytest.fixture
+def candidate(tmp_path):
+    builder = tmp_path / "builder with spaces \u6d4b\u8bd5"
+    builder.mkdir()
+    quick = ["pytest", "-q", "-p", "no:cacheprovider", "test_quick.py"]
+    acceptance = [*quick, "test_acceptance.py"]
+    write_test_config(builder, quick, acceptance)
     (builder / "subject.py").write_text(
         "def label(items):\n    return items[0] if items else 'empty'\n", encoding="utf-8",
     )
@@ -145,12 +151,8 @@ def test_documented_acceptance_path(candidate, tmp_path):
 
 def verify_noninteractive_child_stdin(repo, cli):
     test_file = repo / "test_stdin_contract.py"
-    command = [sys.executable, "-m", "pytest", "-q", "-s", "-p", "no:cacheprovider", test_file.name]
-    (repo / ".dfs.toml").write_text(
-        f"[tests]\ncommand = {json.dumps(command)}\n"
-        f"acceptance_command = {json.dumps(command)}\n",
-        encoding="utf-8",
-    )
+    command = ["pytest", "-q", "-s", "-p", "no:cacheprovider", test_file.name]
+    write_test_config(repo, command, command)
     test_file.write_text(
         "import sys\n\ndef test_child_stdin():\n    assert sys.stdin.read() == ''\n",
         encoding="utf-8",
