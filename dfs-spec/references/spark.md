@@ -11,7 +11,7 @@ Load this reference when `dfs-spec` is turning a fuzzy idea, new feature request
 ### Phase 1: Intent Scoping & Three-Path Classification
 Classify upfront and announce before doing heavy work:
 - **Spike** (feasibility / cost question): Present a 2–3 sentence probe plan, get user nod, investigate, and report recommendation (no spec document).
-- **Bounded** (small, self-contained behavior): Clarify open questions, present a 2–3 paragraph design in chat, get approval. If it stays single-file with zero interface/schema impact, proceed to `dfs-exec`; otherwise hand off to `dfs-plan`.
+- **Bounded** (small, self-contained behavior): Clarify open questions, present a 2–3 paragraph design in chat, get approval. After approval, use [the risk routing table](../../dfs-plan/SKILL.md#choose-the-entry-by-risk-and-scope) to decide whether implementation needs a locked contract.
 - **Architectural** (new subsystem, cross-layer contract, schema, or irreversible choice): Execute Phases 2–5 in full.
 
 ### Phase 2: Codebase & Primary Docs Grounding
@@ -33,8 +33,8 @@ Classify upfront and announce before doing heavy work:
 On approach approval, write `docs/specs/YYYY-MM-DD-<topic>-design.md` using the Spec Schema in §4 below. Self-review to guarantee zero `TODO`/`TBD` markers, zero internal contradictions, and zero hidden scope creep.
 
 ### Phase 5: Single-Direction Handoff Gate
-- Multi-file, interface, schema, or gate work MUST hand off to `dfs-plan`.
-- Single-file bounded tweaks with zero interface/schema impact may proceed to `dfs-exec` after explicit approval.
+- A public contract, permission, persisted data, gate, or coordinated cross-surface change must enter `dfs-plan` before production edits.
+- After explicit approval, a known bounded failure returns to `dfs-debug`; other low-risk bounded work can go straight to `dfs-exec` only if the implementation contract is already locked.
 
 ---
 
