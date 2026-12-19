@@ -26,8 +26,8 @@ jobs:
         run: python -m pip install --upgrade pip pytest
       - name: Run pytest suite
         run: python -m pytest tests/ -q
-      - name: Install dfs-cli
-        run: python -m pip install "git+https://github.com/ROM4n2/defensive-cli"
+      - name: Install released dfs-cli v4.3.2
+        run: python -m pip install "git+https://github.com/ROM4n2/defensive-cli@711ae571481eb0bd6f828e2b69560cb46466178e"
       - name: Repository gate
         run: dfs-cli check --mode ci
       - name: Installer dry-run
@@ -41,7 +41,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        profile: [stable, acceptance, pi]
+        profile: [stable, acceptance, pi, current]
         include:
           # v4.2.3 release; the second pin includes #6 and reports the same version string.
           - profile: stable
@@ -51,6 +51,9 @@ jobs:
           # v4.3.0 release, including the Pi extension.
           - profile: pi
             cli_ref: e76e3ee985475827cb9e20699ba260885bf2118a
+          # v4.3.2 release, including EOF behavior on child stdin.
+          - profile: current
+            cli_ref: 711ae571481eb0bd6f828e2b69560cb46466178e
     env:
       DFS_ACCEPTANCE_PROFILE: ${{ matrix.profile }}
     steps:

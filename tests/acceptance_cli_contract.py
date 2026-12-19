@@ -14,7 +14,7 @@ import sys
 import pytest
 
 
-def run(repo, argv, code=0):
+def run(repo, argv, code=0, *, input_text=None):
     env = {
         **os.environ,
         "GIT_CONFIG_GLOBAL": os.devnull,
@@ -24,7 +24,7 @@ def run(repo, argv, code=0):
     }
     result = subprocess.run(
         argv, cwd=repo, env=env, text=True, encoding="utf-8", errors="replace",
-        capture_output=True, timeout=45,
+        capture_output=True, timeout=45, input=input_text,
     )
     output = result.stdout + result.stderr
     assert result.returncode == code, (argv, result.returncode, output)
@@ -96,10 +96,10 @@ def test_documented_acceptance_path(candidate, tmp_path):
     cli = shutil.which("dfs-cli")
     assert cli, "compatibility job must install its pinned CLI"
     profile = os.environ["DFS_ACCEPTANCE_PROFILE"]
-    assert profile in {"stable", "acceptance", "pi"}
+    assert profile in {"stable", "acceptance", "pi", "current"}
     assert ("--acceptance" in run(builder, [cli, "run", "--help"])) == (profile != "stable")
     assert ("--require-acceptance" in run(builder, [cli, "check", "--help"])) == (profile != "stable")
-    if profile == "pi":
+    if profile in {"pi", "current"}:
         verify_pi_and_stop_contract(builder, cli)
     assert "1 passed" in run(builder, [cli, "run"])
     assert (builder / ".git" / "dfs-state.json").is_file()
@@ -138,3 +138,30 @@ def test_documented_acceptance_path(candidate, tmp_path):
     assert "test_acceptance.py::test_acceptance" in run(verifier, verify, code=1)
     assert "1 passed" in run(verifier, [cli, "run"])
     assert "no acceptance receipt matches" in run(verifier, check, code=1)
+
+    if profile == "current":
+        verify_noninteractive_child_stdin(builder, cli)
+
+
+def verify_noninteractive_child_stdin(repo, cli):
+    test_file = repo / "test_stdin_contract.py"
+    command = [sys.executable, "-m", "pytest", "-q", "-s", "-p", "no:cacheprovider", test_file.name]
+    (repo / ".dfs.toml").write_text(
+        f"[tests]\ncommand = {json.dumps(command)}\n"
+        f"acceptance_command = {json.dumps(command)}\n",
+        encoding="utf-8",
+    )
+    test_file.write_text(
+        "import sys\n\ndef test_child_stdin():\n    assert sys.stdin.read() == ''\n",
+        encoding="utf-8",
+    )
+    git(repo, "add", ".dfs.toml", test_file.name)
+    git(repo, "commit", "-m", "stdin fixture")
+    commands = ([cli, "run"], [cli, "run", "--acceptance"])
+    for argv in commands:
+        assert "1 passed" in run(repo, argv, input_text="must not reach the test\n")
+
+    test_file.write_text("def test_child_stdin():\n    input('required: ')\n", encoding="utf-8")
+    for argv in commands:
+        assert "EOFError" in run(repo, argv, code=1, input_text="must not reach the test\n")
+    run(repo, [cli, "check", "--require-acceptance"], code=1)

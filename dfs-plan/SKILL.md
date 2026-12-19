@@ -1,6 +1,6 @@
 ---
 name: dfs-plan
-description: "Load FIRST before editing whenever adding a new feature, CLI flag, config option, schema/state field, or making a multi-file/cross-module change without an existing locked plan. Locks interfaces, edge-case tests, and verification target before code, with a Track 0 fast-path for localized 1-2 file fixes. (Not for single-file bug triage: use dfs-debug; not for already-locked plans or pure refactoring: use dfs-exec; not for read-only review: use dfs-review.)"
+description: "Load FIRST before editing whenever adding a new feature, CLI flag, config option, schema/state field, or making a multi-file/cross-module change without an existing locked plan. Locks interfaces, edge-case tests, and verification target before code, with a Track 0 fast-path for localized planned changes. (For a known localized bug, start with dfs-debug directly, even with a companion regression test; not for already-locked plans or pure refactoring: use dfs-exec; not for read-only review: use dfs-review.)"
 license: MIT
 metadata:
   version: 4.2.0
@@ -19,7 +19,7 @@ Audit the repository read-only and turn approved requirements into an executable
 
 ## [MUST] Contract-Before-Code & Track Sizing
 
-**NO multi-file, interface, schema, or gate edit starts without a locked contract** — public interfaces, Test List, and one verifiable test target per milestone. Pick the lightest track that fits:
+**NO multi-file, interface, schema, or gate edit starts without a locked contract** — public interfaces, Test List, and one verifiable test target per milestone. For a known localized bug on one existing behavior surface, start directly with `dfs-debug`; a companion regression-test file does not make it cross-surface. If planning is already loaded, take Track 0 and hand the inline contract to `dfs-debug` without a second planning pass. Pick the lightest track that fits:
 
 | Track | Scope | Plan Artifact |
 |---|---|---|
