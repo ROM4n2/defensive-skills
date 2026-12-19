@@ -36,6 +36,6 @@ When delivering across `>= 2` subsystems (e.g., SQLite store + Go service layer 
    - `M1`: `dfs-cli run tests/test_store.py`
    - `M2`: `dfs-cli run ./internal/service/...`
    - `M3`: `dfs-cli run` (full suite, after the cross-layer wiring lands)
-4. Hand off directly to `dfs-exec` to execute sequentially in one warm thread. Parallel workers are escalation-only: the same milestone failing twice, or genuinely disjoint file subtrees.
+4. Hand off directly to `dfs-exec` to execute sequentially in one warm thread. Parallel workers are escalation-only: the same milestone failing twice, or independent responsibilities that need coordination.
 
 The plan lives in one markdown file; progress lives in Git.
