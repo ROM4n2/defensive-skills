@@ -1,6 +1,6 @@
 ---
 name: dfs-plan
-description: "Load FIRST before editing whenever adding a new feature, CLI flag, config option, schema/state field, or making a multi-file/cross-module change without an existing locked plan. Locks interfaces, edge-case tests, and verification target before code, with a Track 0 fast-path for localized planned changes. (For a known localized bug, start with dfs-debug directly, even with a companion regression test; not for already-locked plans or pure refactoring: use dfs-exec; not for read-only review: use dfs-review.)"
+description: "Lock an implementation contract when the outcome is settled but interfaces, risk, or coordination require planning. Route known local bugs to dfs-debug and unresolved product or architecture choices to dfs-spec. Size the plan by behavior, uncertainty, and coordination, not file count."
 license: MIT
 metadata:
   version: 4.2.0
@@ -19,15 +19,23 @@ Audit the repository read-only and turn approved requirements into an executable
 
 ## [MUST] Contract-Before-Code & Track Sizing
 
-**NO multi-file, interface, schema, or gate edit starts without a locked contract** — public interfaces, Test List, and one verifiable test target per milestone. For a known localized bug on one existing behavior surface, start directly with `dfs-debug`; a companion regression-test file does not make it cross-surface. If planning is already loaded, take Track 0 and hand the inline contract to `dfs-debug` without a second planning pass. Pick the lightest track that fits:
+### Choose the entry by risk and scope
+
+| Signal | Entry |
+|---|---|
+| The desired behavior or a consequential design trade-off is unresolved | `dfs-spec` to settle the decision; then `dfs-plan` if implementation needs a locked contract. |
+| Known failure of an existing behavior, clear expected result, and bounded risk | `dfs-debug` directly. A companion test or mechanical edits across multiple files do not make it cross-surface. |
+| Desired outcome is settled, but implementation changes a public contract, permissions, persisted data, a gate, or behavior across surfaces | Lock the contract in `dfs-plan` before production edits, even for a one-line diff. For a bug, `dfs-debug` can gather repro evidence first. Preserve existing approval rules. |
+
+Choose the lightest artifact that carries the contract — interfaces, tests, and verification as applicable:
 
 | Track | Scope | Plan Artifact |
 |---|---|---|
-| **Track 0: Fast-Path Exit** (localized `1–2` files, no new config/schema/fork) | Small bugfix or localized compatibility fix discovered on first file read | **3-line Inline Contract** (target symbol, edge-case tests, verify cmd); skip repo-wide audit boilerplate (`git log`, docs/CHANGELOG sweeps) and proceed straight to TDD |
-| **Track S/M** (bounded feature or `<= 5` files, single-turn delivery) | Bounded feature, CLI flag, or tightly coupled multi-file fix | **Inline Contract** in chat (no `.dfs/plans/*.md` file) |
-| **Track L** (`> 5` files, multi-milestone `>= 2`, or cross-session handoff) | Multi-milestone architectural/schema/gate delivery | Milestone spec ([templates/plan-schema.md](templates/plan-schema.md)) |
+| **Track 0: Fast-Path Exit** | Inspection confirms a bounded, low-risk change to one existing behavior with an obvious verification target | Three-line Inline Contract (target, regression, verify command); for a bug return to `dfs-debug`, not a second planning pass. |
+| **Track S/M** | A settled change needs interface or risk decisions recorded, but fits one coherent delivery | Inline Contract, including risks and affected boundaries; no standalone plan file. |
+| **Track L** | Interdependent milestones need sequencing, independently verifiable rollout, or durable coordination | Milestone spec ([templates/plan-schema.md](templates/plan-schema.md)). |
 
-> **Escalation Precedence**: Reserve **Track L** markdown plan files for multi-milestone (`>= 2` milestones) or `> 5`-file changes that genuinely need cross-session handoff. For bounded single-turn tasks (`<= 5` files), keep the contract inline — and downgrade to **Track 0** as soon as initial file inspection confirms a localized 1–2 file fix.
+File count is a review and diff-budget signal, not a routing rule. For example, mechanically updating the same existing caller contract across several files can stay lightweight; changing one permission check or one gate condition cannot.
 
 ## [MUST] Planning Guardrails
 
@@ -60,13 +68,13 @@ Audit the repository read-only and turn approved requirements into an executable
    - Quarantine unresolved downstream unknowns in **Fog of War**; record deliberate deferrals in **Deferred Gap Register** (`gap | why deferred | trigger | owner`); backfill the **Deviation Table** (`planned | actual | why`) inside the private plan file as execution drifts.
 
 ### Phase 3: Handoff to `dfs-exec`
-- **Multi-milestone plans (`>= 2` milestones) or plans preceded by `dfs-spec`**: Recommend starting `/dfs-exec` in a **fresh, clean session**. End with a copy-pasteable 4–6 line **Fresh Session Launch Block**:
+- **Coordinated plans whose locked contracts benefit from a fresh execution session**: Recommend starting `/dfs-exec` in a **fresh, clean session**. End with a copy-pasteable 4–6 line **Fresh Session Launch Block**:
   - Target feature branch (`<type>/<slug>`)
   - ADR / plan doc path(s)
   - Per-milestone `dfs-cli run <target>` commands
   - Mandatory `reference_artifacts` (if any; read in full before editing)
   - Starting milestone (`M1`)
-- **Lightweight single-milestone or autonomous single-turn tasks (`1` milestone, no prior `dfs-spec`)**: Exit `dfs-plan` directly into in-session `dfs-exec` TDD execution (minimal diff, permanent regression tests, and **bare `dfs-cli run`** at turn end to record the Stop-gate receipt) — do not pause for ceremony when the contract is already unambiguous.
+- **Lightweight contracts not needing a fresh session**: Exit directly into `dfs-debug` for a known localized bug, or in-session `dfs-exec` for other locked work (minimal diff, permanent regression tests, and **bare `dfs-cli run`** at turn end to record the Stop-gate receipt) — do not pause for ceremony when the contract is already unambiguous.
 
 ---
 
@@ -75,7 +83,7 @@ Audit the repository read-only and turn approved requirements into an executable
 | Rationalization | Real Hazard | Defensive Guard (MUST) |
 |---|---|---|
 | *"Let me slice one feature into 10 micro-tasks with prompt scaffolds."* | Prefix-cache thrashing and stale markdown checklists. | Slice by cohesive Milestone; keep the plan structural and short. |
-| *"Track S/M still needs a 200-line implementation plan document."* | Bureaucracy takes longer than the implementation itself. | Use an Inline Contract in chat for bounded `<= 5`-file single-turn changes. |
+| *"Track S/M still needs a 200-line implementation plan document."* | Bureaucracy takes longer than the implementation itself. | Use an Inline Contract in chat for bounded changes that fit one coherent delivery. |
 | *"I'll enumerate every file I might touch so nothing escapes."* | A hand-maintained whitelist rots on the first surprise file and adds zero enforcement. | Let `git diff` report scope; rely on `.dfs.toml` budgets for blast radius. |
 | *"I'll infer existing function signatures without reading the files."* | Phantom coupling to non-existent helpers or wrong paths. | Trace every `Consumes:` signature to its physical `file:line` in Phase 1. |
 | *"I found one small ambiguity, so I'll bounce back to `dfs-spec`."* | Ping-pong ceremony stalls momentum on minor decisions. | Resolve a single fork inline with one `-> Recommended` question and log it in `Decisions Closed`. |
@@ -86,4 +94,4 @@ Audit the repository read-only and turn approved requirements into an executable
 
 - Read-only audit completed prior to contract lock: every `Consumes:` symbol and target path verified against the physical repository before any production edits.
 - Every milestone defines `Interfaces`, `Test List`, and verification path (`dfs-cli run <target>` for feedback + **bare `dfs-cli run`** to record the Stop receipt); zero `TODO`/`TBD` markers.
-- Track 0 / Track S/M inline contract locked without unnecessary `.dfs/plans/` file bloat, OR Track L milestone spec written under `.dfs/plans/` (for `>= 2` milestones / `> 5` files) and excluded via `.git/info/exclude`.
+- Track 0 / Track S/M inline contract locked without unnecessary `.dfs/plans/` file bloat, OR Track L milestone spec written under `.dfs/plans/` and excluded via `.git/info/exclude`.

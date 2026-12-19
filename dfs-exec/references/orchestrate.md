@@ -2,7 +2,7 @@
 
 Load this reference **ONLY** when triggered by one of these hard boundaries:
 1. The same milestone failed after **2** distinct fix attempts, or `dfs-cli check --mode stop` printed its consecutive-block stop directive — stop brute-forcing in the warm main thread and isolate recovery with a fresh-context worker.
-2. Work genuinely splits across **`>= 2` disjoint file subtrees** that benefit from concurrent isolated builders.
+2. Work genuinely splits into **independent behavioral responsibilities** that benefit from concurrent isolated builders and require coordination. File layout alone does not qualify.
 
 > **Do NOT use** for sequential single-stream features (keep those in the warm `dfs-exec` loop to preserve prefix cache).
 > **Self-Report Invariant (MUST)**: A child worker's report is a self-report, never proof — reproduce affected tests serially in the parent tree before merging.
@@ -15,7 +15,7 @@ Load this reference **ONLY** when triggered by one of these hard boundaries:
 |---|---|---|
 | Single-turn research, config check, or `<= 3` file reads | **In-thread (Orchestrator)** | Zero cold-start overhead; immediate synthesis. |
 | Independent parallel audits or isolated single-milestone recovery | **Fresh Subagent (`delegate_task` / `invoke_subagent`)** | Clean ephemeral context prevents context-rot spin loops. |
-| Multi-step repo coding across disjoint subtrees | **Isolated Worktree Worker** | Exclusive file ownership + branch isolation. |
+| Independent implementation responsibilities that can be verified and coordinated separately | **Isolated Worktree Worker** | Exclusive file ownership + branch isolation. |
 
 - **Never Resurrect a Bloated Worker for a Small Follow-Up (MUST)**: Never resume a 50K-token worker just to patch a 5-line review finding (risks timeout and degraded accuracy). Dispatch a fresh small-context worker carrying only the exact `file:line` delta and failing receipt.
 - **Single-Winner Lock & Cooperative Cancellation**: When racing or exploring in parallel, enforce a single-winner settlement lock and cancel losing subprocesses/RPCs cleanly so zero orphan processes linger.

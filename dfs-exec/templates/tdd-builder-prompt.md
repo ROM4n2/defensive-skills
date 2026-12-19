@@ -1,6 +1,6 @@
 # Escalated / Parallel TDD Builder Brief (`templates/tdd-builder-prompt.md`)
 
-Use this brief **only when escalating**: the same milestone failed after **2** distinct fix attempts, `>= 2` genuinely disjoint file subtrees justify parallel workers, or the Stop gate issued its consecutive-block stop directive. Standard sequential milestones run in the warm `dfs-exec` main thread without spawning a builder subagent.
+Use this brief **only when escalating**: the same milestone failed after **2** distinct fix attempts, independent behavioral responsibilities require coordinated parallel workers, or the Stop gate issued its consecutive-block stop directive. Standard sequential milestones run in the warm `dfs-exec` main thread without spawning a builder subagent.
 
 ## Prompt Template
 

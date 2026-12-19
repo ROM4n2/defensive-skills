@@ -98,5 +98,5 @@ Recompute the frontier after each human answer. Close the cone only when every o
 
 ## 6. Stage 4: Consensus Lock & Repo-Local ADR
 
-- **Track 1**: Summarize the locked `-> Recommended` decision in chat and proceed to `dfs-plan` (or `dfs-exec` for single-file bounded changes).
-- **Track 2**: Scan `{repo_root}/docs/adr/` for `[0-9]{4}-*.md`, assign the next sequential `NNNN`, and write `{repo_root}/docs/adr/NNNN-<kebab-slug>.md` using [templates/adr-template.md](../templates/adr-template.md). Update `docs/adr/README.md` if present, then hand off multi-file/interface/schema work to `dfs-plan`.
+- **Track 1**: Summarize the locked `-> Recommended` decision in chat and use [the risk routing table](../../dfs-plan/SKILL.md#choose-the-entry-by-risk-and-scope) to choose a planning, debugging, or locked execution handoff.
+- **Track 2**: Scan `{repo_root}/docs/adr/` for `[0-9]{4}-*.md`, assign the next sequential `NNNN`, and write `{repo_root}/docs/adr/NNNN-<kebab-slug>.md` using [templates/adr-template.md](../templates/adr-template.md). Update `docs/adr/README.md` if present, then hand off the contract-sensitive or coordinated implementation to `dfs-plan`.
