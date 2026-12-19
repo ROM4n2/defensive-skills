@@ -15,6 +15,10 @@ metadata:
 
 Perform strictly **read-only** semantic diff evaluations at Milestone or PR boundaries, verify disputed or `UNVERIFIED` audit claims with physical evidence, and coordinate exception-only 2–3 specialist audits when a change spans multiple orthogonal domains.
 
+## When to dispatch
+
+Cold read-only review is required for risky, ambiguous, or cross-surface changes, and when repository policy requires it. Risk examples: public contracts, persistent data or migrations, auth and gate logic, concurrency, irreversible external writes, or acceptance evidence that cannot be scoped confidently. For a clearly bounded low-risk fix on one existing behavior surface, the builder inspects the final diff and records focused verification and the Stop receipt in the same thread; do not label that independent review. All merge candidates still require exact-SHA independent acceptance under repository policy.
+
 ## [MUST] Read-Only Evaluator & Mechanical Offloading Invariants
 
 1. **Strictly Read-Only**: The Evaluator ONLY reports findings; the caller fixes. NEVER edit, patch, or commit production files during `dfs-review`.
@@ -29,7 +33,8 @@ Perform strictly **read-only** semantic diff evaluations at Milestone or PR boun
 | Change / Request Shape | Mode | Load Reference / Template |
 |---|---|---|
 | Pure docs / metadata / comments (0 logic) | Inline hygiene check (no subagent) | Stay in `SKILL.md` |
-| Single-surface Milestone or PR | **1 Cold Read-Only Evaluator** (default) | [templates/code-reviewer-prompt.md](templates/code-reviewer-prompt.md) |
+| Clearly bounded low-risk change on one existing behavior surface | Builder final diff check (no cold dispatch unless policy requires it) | Record focused check and Stop evidence |
+| Risky or ambiguous single-surface Milestone or PR, or policy-mandated review | **1 Cold Read-Only Evaluator** | [templates/code-reviewer-prompt.md](templates/code-reviewer-prompt.md) |
 | Acceptance, PR merge readiness, or receipt compatibility | **Independent Acceptance Evidence** | [references/acceptance.md](references/acceptance.md) |
 | Disputed / `UNVERIFIED` finding, backlog batch re-check, or counter-intuitive 0% eval result | **Physical Claim Verification** | [references/verify.md](references/verify.md) |
 | Diff spans `>= 2` orthogonal specialist surfaces (e.g. SQL + Concurrency + UI) | **Exception-Only Multi-Domain Audit (2–3 seats max)** | [references/team-seats.md](references/team-seats.md) |

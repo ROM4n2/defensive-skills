@@ -15,6 +15,8 @@ metadata:
 
 Resolve bugs, stack traces, failing tests, data races, latency/SQL regressions, and production outages with physical evidence and zero guesswork.
 
+**Fast entry for a known localized bug:** use this skill directly, without a separate `dfs-plan` or `dfs-exec` pass. Note the failure, one affected behavior surface, and the focused check. Reproduce with the existing check or a regression test as applicable, verify the surgical fix with that same check, then run bare `dfs-cli run` for Stop evidence. A companion regression-test file does not itself make the fix cross-surface. If the contract becomes ambiguous, risky, or cross-surface, lock the expanded contract with `dfs-plan` before expanding the fix. Apply the cold-review routing in [dfs-review](../dfs-review/SKILL.md) and keep exact-candidate independent acceptance at the merge boundary.
+
 ## [MUST] Inline Iron Laws (Non-Negotiable — Apply Even Before Loading Mode Refs)
 
 1. **Repro Before Fix**: For unit-testable (Track 1.5) and deep/systematic (Track 2) bugs, **NO production code edits** until a failing test (directly in `tests/` for Track 1.5, or an isolated repro script for Track 2 when the test harness cannot express it) exhibits the exact reported error and non-zero exit code.
