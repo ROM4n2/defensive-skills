@@ -1,6 +1,6 @@
 ---
 name: dfs-spec
-description: "Clarify ambiguous requirements, stress-test architecture proposals and trade-offs, research external libraries or APIs, or record an architecture decision (ADR) in docs/adr/ before planning. NOT for UI, visual, or styling design, multi-file implementation planning (use dfs-plan), writing code (use dfs-exec), debugging (use dfs-debug), or reviewing code diffs (use dfs-review)."
+description: "Settle unresolved behavior or consequential architecture trade-offs, ground technical unknowns in evidence, or record an ADR before planning. Do not open a spec merely because an implementation spans several files. NOT for UI, visual, or styling design, multi-file implementation planning (use dfs-plan), writing code (use dfs-exec), debugging (use dfs-debug), or reviewing code diffs (use dfs-review)."
 license: MIT
 metadata:
   version: 4.2.0
@@ -13,7 +13,7 @@ metadata:
 
 # DFS-SPEC: Requirements, Trade-Off Grilling, Research & ADRs
 
-Turn ambiguous ideas, architecture proposals, or technical unknowns into verified specifications, evidence-graded research briefs, and repo-local Architecture Decision Records (`docs/adr/NNNN-<slug>.md`) before implementation planning starts.
+Turn ambiguous ideas, architecture proposals, or technical unknowns into verified specifications, evidence-graded research briefs, and repo-local Architecture Decision Records (`docs/adr/NNNN-<slug>.md`) before implementation planning starts. If the desired outcome is already settled, use [the routing table](../dfs-plan/SKILL.md#choose-the-entry-by-risk-and-scope): start with `dfs-plan` only when implementation needs a locked contract, or `dfs-debug` for a known bounded failure.
 
 ## [MUST] Core Invariants
 
