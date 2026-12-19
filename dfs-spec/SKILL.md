@@ -3,7 +3,7 @@ name: dfs-spec
 description: "Settle unresolved behavior or consequential architecture trade-offs, ground technical unknowns in evidence, or record an ADR before planning. Do not open a spec merely because an implementation spans several files. NOT for UI, visual, or styling design, multi-file implementation planning (use dfs-plan), writing code (use dfs-exec), debugging (use dfs-debug), or reviewing code diffs (use dfs-review)."
 license: MIT
 metadata:
-  version: 4.2.0
+  version: 4.3.0
   platforms: linux, macos, windows
   hermes:
     tags: [spec, requirements, architecture, trade-offs, research, adr, dual-lens]

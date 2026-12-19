@@ -4,7 +4,7 @@
 
 **面向 AI 编码代理的 9 个正交 Markdown 技能 · 语义决策 + 隐形机械门禁**
 
-[![Version](https://img.shields.io/badge/version-v4.2.0-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases)
+[![Version](https://img.shields.io/badge/version-v4.3.0-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases)
 ![Skills](https://img.shields.io/badge/skills-9%20Orthogonal-teal?style=flat-square)
 ![Context Budget](https://img.shields.io/badge/context%20budget-%3C%3D%20120%20Lines-6e40c9?style=flat-square)
 [![Runtime](https://img.shields.io/badge/runtime-defensive--cli-orange?style=flat-square)](https://github.com/ROM4n2/defensive-cli)

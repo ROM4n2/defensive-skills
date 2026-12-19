@@ -3,7 +3,7 @@ name: dfs-plan
 description: "Lock an implementation contract when the outcome is settled but interfaces, risk, or coordination require planning. Route known local bugs to dfs-debug and unresolved product or architecture choices to dfs-spec. Size the plan by behavior, uncertainty, and coordination, not file count."
 license: MIT
 metadata:
-  version: 4.2.0
+  version: 4.3.0
   platforms: linux, macos, windows
   hermes:
     tags: [planning, contract, repo-audit, milestones, test-targets]

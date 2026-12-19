@@ -4,7 +4,7 @@
 
 **9 Orthogonal Markdown Skills for AI Coding Agents · Semantic Decisions + Invisible Mechanical Gates**
 
-[![Version](https://img.shields.io/badge/version-v4.2.0-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases)
+[![Version](https://img.shields.io/badge/version-v4.3.0-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases)
 ![Skills](https://img.shields.io/badge/skills-9%20Orthogonal-teal?style=flat-square)
 ![Context Budget](https://img.shields.io/badge/context%20budget-%3C%3D%20120%20Lines-6e40c9?style=flat-square)
 [![Runtime](https://img.shields.io/badge/runtime-defensive--cli-orange?style=flat-square)](https://github.com/ROM4n2/defensive-cli)
