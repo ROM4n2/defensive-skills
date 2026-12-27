@@ -3,7 +3,7 @@ name: dfs-ship
 description: "Explicit high-risk delivery: zero-downtime DB migrations (DDL self-audit), intermediate-hop dependency upgrades, and semantic releases."
 license: MIT
 metadata:
-  version: 4.3.0
+  version: 5.0.0
   platforms: linux, macos, windows
   hermes:
     tags: [migration, ddl, zero-downtime, dependency-upgrade, release, semver, changelog]

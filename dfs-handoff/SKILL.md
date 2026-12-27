@@ -3,7 +3,7 @@ name: dfs-handoff
 description: "Explicit session wrap-up: reconcile git status with the test receipt, rotate .dfs/handoff.md, record confirmed corrections, and emit a <= 100-token continuation card."
 license: MIT
 metadata:
-  version: 4.3.0
+  version: 5.0.0
   platforms: linux, macos, windows
   hermes:
     tags: [handoff, session-end, continuation-card, state-reconciliation]

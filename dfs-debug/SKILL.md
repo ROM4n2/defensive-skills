@@ -3,7 +3,7 @@ name: dfs-debug
 description: "Fix bugs, failing tests, stack traces, hangs, races, perf regressions, or incidents. Repro-before-fix, surgical patch, regression test, and `dfs-cli run` verification."
 license: MIT
 metadata:
-  version: 4.3.0
+  version: 5.0.0
   platforms: linux, macos, windows
   hermes:
     tags: [debugging, root-cause, reproduction, performance, profiling, race-detection, incident-response]
