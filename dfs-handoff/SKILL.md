@@ -1,6 +1,6 @@
 ---
 name: dfs-handoff
-description: "Wrap up a working session by reconciling git status and diff with the last verified test receipt, rotating .dfs/handoff.md to .dfs/handoff.prev.md, capturing confirmed session corrections, and emitting a compact continuation card under 100 tokens. NOT for repository maintenance or worktree pruning (use dfs-repo), writing code (use dfs-exec), code review (use dfs-review), or release tagging (use dfs-ship)."
+description: "Explicit session wrap-up: reconcile git status with the test receipt, rotate .dfs/handoff.md, record confirmed corrections, and emit a <= 100-token continuation card."
 license: MIT
 metadata:
   version: 4.3.0

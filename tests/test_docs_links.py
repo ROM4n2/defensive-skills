@@ -167,6 +167,27 @@ class ShippedDocsResolveTest(unittest.TestCase):
                     hits.append(f"{rel}:{lineno}: dfs-cli check --only requires --mode ci|pre-commit")
         self.assertEqual(hits, [], f"stale dfs-cli flags found: {hits}")
 
+    def test_07_no_harness_coupling_or_numbered_tracks(self):
+        banned_literals = (
+            "~/.config/dfs/standards",
+            "delegate_task",
+            "invoke_subagent",
+            "system-monitor",
+            "toolsets=",
+        )
+        numbered_track = re.compile(r"\bTrack[- ]?(?:0|1\.5|1|2|3|S/M|L)\b")
+        hits = []
+        for doc in SKILL_DOCS:
+            rel = doc.relative_to(REPO).as_posix()
+            for lineno, line in enumerate(doc.read_text(encoding="utf-8").splitlines(), 1):
+                for tok in banned_literals:
+                    if tok in line:
+                        hits.append(f"{rel}:{lineno}: banned coupling token {tok!r}")
+                m = numbered_track.search(line)
+                if m:
+                    hits.append(f"{rel}:{lineno}: numbered/ghost track label {m.group(0)!r}")
+        self.assertEqual(hits, [], f"portability/track violations found: {hits}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

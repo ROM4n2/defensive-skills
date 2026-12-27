@@ -92,12 +92,3 @@ Shipping new write-path code does not heal historical rows on disk. Enforce all 
 - **Phase 3–4 Rollback**: Flip read feature flag back to legacy column.
 - **Phase 5 Rollback**: Restore from verified PITR snapshot.
 ```
-
----
-
-## 4. Migration Anti-Patterns
-
-| Rationalization | Hazard | Guard (MUST) |
-|---|---|---|
-| *"Backfill all 10M rows in a single off-peak `UPDATE`."* | Table locks, undo-log exhaustion, and replica lag spikes. | Chunk backfill (`~1000` rows/batch) with pacing and `WHERE target IS NULL`. |
-| *"Rollback SQL is unnecessary for adding a nullable column."* | Irreversible drift when an emergency revert is needed. | Include deterministic rollback SQL for every migration phase. |

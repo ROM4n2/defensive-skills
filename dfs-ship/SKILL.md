@@ -1,6 +1,6 @@
 ---
 name: dfs-ship
-description: "Plan zero-downtime database schema migrations (Expand/Contract with a mandatory DDL self-audit), assess dependency upgrade breaking changes across intermediate versions, or execute semantic release checklists, changelogs, tagging, and post-release verification. NOT for feature architecture (use dfs-spec), general implementation planning (use dfs-plan), writing feature code (use dfs-exec), debugging bugs (use dfs-debug), code review (use dfs-review), or git hook and worktree governance (use dfs-repo)."
+description: "Explicit high-risk delivery: zero-downtime DB migrations (DDL self-audit), intermediate-hop dependency upgrades, and semantic releases."
 license: MIT
 metadata:
   version: 4.3.0
@@ -19,7 +19,7 @@ Execute irreversible or production-impacting delivery operations with explicit s
 
 1. **Explicit Human Confirmation Gate**: Obtain explicit human approval before executing any DDL/migration, modifying package manifests or lockfiles, bumping version files, creating or deleting Git tags, publishing releases, or running `git push`.
 2. **Zero-Lock Expand/Contract (Migrations)**: NEVER run destructive or lock-holding DDL on live production tables. Self-audit every migration against the 5 hazardous patterns below before writing the plan, and follow the 5-step Expand/Contract ladder ([references/migrate.md](references/migrate.md)).
-3. **Verification-Before-Manifest (Upgrades)**: NEVER edit `package.json`, `go.mod`, `Cargo.toml`, `pyproject.toml`, or lockfiles before auditing **every** intermediate release across `[v_old..v_new]` via `context7`/`fetch` and mapping every breaking delta to physical `file:line` call sites or zero-hit grep proofs ([references/upgrade.md](references/upgrade.md)).
+3. **Verification-Before-Manifest (Upgrades)**: NEVER edit `package.json`, `go.mod`, `Cargo.toml`, `pyproject.toml`, or lockfiles before auditing **every** intermediate release across `[v_old..v_new]` via `context7`/`fetch` when available (else official release notes) and mapping every breaking delta to physical `file:line` call sites or zero-hit grep proofs ([references/upgrade.md](references/upgrade.md)).
 4. **Exact-Commit Pre-Flight & Post-Release Gate (Releases)**: Tag ONLY an exact verified commit with empty `git status --porcelain`, a green `dfs-cli check --mode ci`, and full unpiped green test/packaging receipts. A pushed tag is NOT a release — verify CI producer jobs, published assets, and release notes without blocking the session in a sleep loop ([references/release.md](references/release.md)).
 
 ### [MUST] 5-Pattern DDL Self-Audit (No CLI Linter Exists — You Are the Linter)

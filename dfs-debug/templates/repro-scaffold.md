@@ -1,6 +1,6 @@
 # Minimal Reproduction Scaffolds (`templates/repro-scaffold.md`)
 
-Standalone reproduction templates for isolating Track 2 bugs before touching production code. For Track 1.5 static contract bugs, write the failing test directly in `tests/` instead of using `scratch/`.
+Standalone reproduction templates for isolating Deep Repro bugs before touching production code. For unit-testable Contract Repro bugs, write the failing test directly in `tests/` instead of using `scratch/`.
 
 ## 1. Python Minimal Repro (`scratch/repro.py`)
 

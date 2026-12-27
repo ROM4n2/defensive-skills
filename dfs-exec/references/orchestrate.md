@@ -14,16 +14,15 @@ Load this reference **ONLY** when triggered by one of these hard boundaries:
 | Task Shape | Execution Surface | Why |
 |---|---|---|
 | Single-turn research, config check, or `<= 3` file reads | **In-thread (Orchestrator)** | Zero cold-start overhead; immediate synthesis. |
-| Independent parallel audits or isolated single-milestone recovery | **Fresh Subagent (`delegate_task` / `invoke_subagent`)** | Clean ephemeral context prevents context-rot spin loops. |
+| Independent parallel audits or isolated single-milestone recovery | **Fresh Subagent (native subagent tool)** | Clean ephemeral context prevents context-rot spin loops. |
 | Independent implementation responsibilities that can be verified and coordinated separately | **Isolated Worktree Worker** | Exclusive file ownership + branch isolation. |
 
 - **Never Resurrect a Bloated Worker for a Small Follow-Up (MUST)**: Never resume a 50K-token worker just to patch a 5-line review finding (risks timeout and degraded accuracy). Dispatch a fresh small-context worker carrying only the exact `file:line` delta and failing receipt.
 - **Single-Winner Lock & Cooperative Cancellation**: When racing or exploring in parallel, enforce a single-winner settlement lock and cancel losing subprocesses/RPCs cleanly so zero orphan processes linger.
 
 ### Runtime-Neutral Subagent Dispatch Contract
-1. **Runtime-neutral first**: `delegate_task` carrying goal, exclusive file ownership, and explicit instructions.
-2. **Claude Code / typed-agent fallback**: `invoke_subagent` with `subagent_type` only if the target agent exists; if absent, fall back to `delegate_task` / generic `self` worker (never silently pass an unresolvable `subagent_type`).
-3. **Read-Scope Disclosure**: State the target scope upfront; require workers to list any files read outside their owned files with a one-line reason, and forbid edits outside that ownership.
+1. **Native subagent tool**: Dispatch an isolated worker carrying the goal, exclusive file ownership, and explicit verification instructions (use typed workers only when confirmed present; otherwise fall back to a generic isolated worker).
+2. **Read-Scope Disclosure**: State the target scope upfront; require workers to list any files read outside their owned files with a one-line reason, and forbid edits outside that ownership.
 
 ---
 
@@ -32,7 +31,7 @@ Load this reference **ONLY** when triggered by one of these hard boundaries:
 1. **Partition by FILE Before Dispatch**: Assign **exclusive write ownership per file** (publish owned vs forbidden table). Serialize any streams touching a shared file. Re-check ownership immediately if scope expands.
 2. **Construct Lean Briefs**: Use [templates/tdd-builder-prompt.md](../templates/tdd-builder-prompt.md). Cite the repo invariants anchor by path (never paste global rules); pass only task delta + blast-radius test list.
 3. **Serialize Shared Resources**: Run **one test process at a time** against shared DBs, sockets, caches, or working dirs to eliminate contention and false greens.
-4. **Verify Serially in Parent Tree Before Merge**: Re-run blast-radius tests serially in the parent checkout and run `dfs-cli run <target>` (`exit 0`). For Track-3 or escalated builders, physically re-verify at least one claimed mutation failure verbatim before merge.
+4. **Verify Serially in Parent Tree Before Merge**: Re-run blast-radius tests serially in the parent checkout and run `dfs-cli run <target>` (`exit 0`). For high-risk or escalated builders, physically re-verify at least one claimed mutation failure verbatim before merge.
 5. **Terminal Adversarial Evaluation**: Dispatch **1** read-only Evaluator via `dfs-review` (`dfs-review/templates/code-reviewer-prompt.md`) against the merged tree; the parent records the verdict and re-runs `dfs-cli run` on that exact `HEAD`. These are worktree integration checks, not authorization to merge a PR; repository CI or an independent Verifier provides acceptance.
 6. **Merge by Branch Ref & Clean Worktrees**: Cherry-pick via registered branch ref (not raw SHA), verify serial tests, delete child branch, and prune exact worktree ID.
 

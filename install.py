@@ -59,6 +59,8 @@ def install_one(src: pathlib.Path, dest: pathlib.Path, mode: str, force: bool, d
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Install Defensive Skills into a harness skills directory")
     ap.add_argument("--target", required=True, help="harness skills directory (created if absent)")
+    ap.add_argument("--pack", default="all", choices=["all", "core"],
+                    help="all: all 9 skills, core: 8 engineering delivery skills (excludes dfs-interview)")
     ap.add_argument("--tier", default="all", choices=["all", "A", "B", "C"],
                     help="A: no prerequisites, B: needs a knowledge base, C: needs extra assets")
     ap.add_argument("--mode", default=default_mode(), choices=["link", "copy"])
@@ -67,7 +69,11 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     tiers = tiers_from_tree()
-    wanted = sorted(n for n, t in tiers.items() if args.tier == "all" or t == args.tier)
+    wanted = sorted(
+        n for n, t in tiers.items()
+        if (args.tier == "all" or t == args.tier)
+        and (args.pack == "all" or n != "dfs-interview")
+    )
     if not wanted:
         print(f"[ERR] no skills match tier {args.tier}", file=sys.stderr)
         return 2
@@ -81,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[ERR] skill directories missing SKILL.md on disk: {missing}", file=sys.stderr)
         return 2
 
-    print(f"DFS install -> {target}  ({len(wanted)} skills, tier={args.tier}, mode={args.mode}"
+    print(f"DFS install -> {target}  ({len(wanted)} skills, pack={args.pack}, tier={args.tier}, mode={args.mode}"
           f"{', dry-run' if args.dry_run else ''})")
     print("-" * 68)
     if not args.dry_run:

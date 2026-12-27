@@ -19,7 +19,7 @@ Load this reference when `dfs-ship` is assessing a library, framework, or runtim
 2. Emit exact tuple: `(package, v_old, v_new, [all intermediate minor & major releases])`.
 
 ### Phase 2: Upstream Changelog & Breaking Delta Catalog
-1. Query `context7` and `fetch` official `CHANGELOG.md`, GitHub Releases, or vendor migration guides for **every** intermediate release (never only `v_new`, and never skip minor bumps — semver violations are common).
+1. Query `context7` / `fetch` when available (else official vendor docs/changelogs) for **every** intermediate release — never only `v_new`, and never skip minor bumps (semver violations are common).
 2. Assign each breaking/behavioral shift a unique ID (`BC-01`, `BC-02`, ...) with exact release version:
    - Renamed, deleted, or unexported APIs
    - Signature, return-type, or context-propagation mutations
@@ -80,13 +80,3 @@ Load this reference when `dfs-ship` is assessing a library, framework, or runtim
 2. **Hop 2 (`v_mid -> v_new`)**: Apply breaking changes + lockfile bump; run `{targeted_and_full_test_cmd}`.
 - **Rollback Trigger**: [Any regression or 5xx spike] -> **Next Step**: Hand off to `dfs-plan`.
 ```
-
----
-
-## 5. Upgrade Anti-Patterns
-
-| Rationalization | Hazard | Guard (MUST) |
-|---|---|---|
-| *"It's only a minor bump, so I'll skip changelogs."* | Real packages routinely ship breaking shifts in minor versions. | Audit every release in `[v_old..v_new]` regardless of semver tier. |
-| *"I read only the final `v2.0` notes."* | Deprecations and behavior shifts introduced in `v1.x` are missed. | Enumerate and inspect every intermediate release. |
-| *"We probably don't call that removed method."* | Guesswork causes runtime panics. | Require either a `file:line` hit or a zero-hit grep receipt. |

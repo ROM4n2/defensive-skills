@@ -2,11 +2,12 @@
 
 Use this brief **only when escalating**: the same milestone failed after **2** distinct fix attempts, independent behavioral responsibilities require coordinated parallel workers, or the Stop gate issued its consecutive-block stop directive. Standard sequential milestones run in the warm `dfs-exec` main thread without spawning a builder subagent.
 
+> **Dispatch Note**: Pass the rendered prompt below to your runtime's isolated subagent/worktree worker with write access restricted to `{target_files}`.
+
 ## Prompt Template
 
-```python
-delegate_task(
-    goal=f"""You are an isolated TDD Builder for Milestone {milestone_id}: {milestone_name}.
+```text
+You are an isolated TDD Builder for Milestone {milestone_id}: {milestone_name}.
 Follow Contract-First TDD (dfs-exec/references/tdd.md) and enforce strict file ownership.
 
 Base Branch Check (FIRST): `git checkout {branch}` (verify current branch matches target; prefix `GOWORK=off` for Go worktrees).
@@ -30,11 +31,8 @@ Instructions:
 Milestone: {milestone_id} | Role: Escalated TDD Builder | Mode: Contract-First
 Invariants Anchor: {repo_invariants_path}
 [/AGENT_STATUS]
-"""
-)
 ```
 
-## Runtime Neutrality & Syntax Safety
-- **Runtime-neutral path**: `delegate_task(goal=...)`; fallback: `invoke_subagent` with `TypeName: "self"` (see `references/orchestrate.md` §1).
+## Syntax Safety
 - **Bracket-tag safety**: Keep structural blocks in `[AGENT_STATUS] ... [/AGENT_STATUS]` (never angle-bracket `<tag>` wrappers, which dispatchers reject as unexpanded templates).
-- **No gate flags to pass**: there is no milestone-gate command to hand over. The worker owns its own `dfs-cli run` loop; the parent re-verifies serially before merging.
+- **No gate flags to pass**: There is no milestone-gate command to hand over. The worker owns its own `dfs-cli run` loop; the parent re-verifies serially before merging.

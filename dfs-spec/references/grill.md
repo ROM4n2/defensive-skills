@@ -4,14 +4,14 @@ Load this reference when `dfs-spec` is stress-testing an existing proposal, arch
 
 ---
 
-## 1. Two-Track Grill Triage
+## 1. Two-Mode Grill Triage
 
 Determine scope immediately before running heavy rounds:
 
-| Track | Proposal Scope | Workflow | Deliverable |
+| Mode | Proposal Scope | Workflow | Deliverable |
 |---|---|---|---|
-| **Track 1: Lightweight Trade-Off** | Parameter tuning, library choice, localized refactoring approach, bounded fix direction. | Single-turn structured Pros vs Cons with explicit `-> Recommended` choice. Resolve in chat. | Explicit in-chat consensus (**no ADR generated**) |
-| **Track 2: Architectural Watershed** | Subsystem restructuring, protocol/storage changes, concurrency invariants, irreversible boundaries. | Full Dual-Lens Socratic Inquiry + Stage 2.5 Defect Check + numbered Frontier rounds. | Numbered repo-local MADR (`docs/adr/NNNN-<slug>.md`) |
+| **Lightweight Trade-Off** | Parameter tuning, library choice, localized refactoring approach, bounded fix direction. | Single-turn structured Pros vs Cons with explicit `-> Recommended` choice. Resolve in chat. | Explicit in-chat consensus (**no ADR generated**) |
+| **Watershed ADR** | Subsystem restructuring, protocol/storage changes, concurrency invariants, irreversible boundaries. | Full Dual-Lens Socratic Inquiry + Stage 2.5 Defect Check + numbered Frontier rounds. | Numbered repo-local MADR (`docs/adr/NNNN-<slug>.md`) |
 
 ```text
                 User proposes an approach / architecture
@@ -29,7 +29,7 @@ Determine scope immediately before running heavy rounds:
                                   v
                            Human decides
                                   v
-               Track 1: Lock in chat | Track 2: Write ADR
+            Lightweight: Lock in chat | Watershed: Write ADR
 ```
 
 ---
@@ -47,7 +47,7 @@ Skip Stage 1 for small or localized decisions — dispatching five specialists o
 | SRE & Resilience | `sre-resilience` | Downstream timeouts, bounded retries, failure modes, resource bounds |
 
 ### Runtime-Neutral Subagent Dispatch & Read-Scope Rule
-- **Runtime-neutral first**: Use `delegate_task` (or the runtime's native subagent tool) carrying the lens's explicit `Grills On` scope — the base agent name does not define the job.
+- **Runtime-neutral dispatch**: Use your runtime's native subagent tool carrying the lens's explicit `Grills On` scope — the base agent name does not define the job.
 - **Fallback**: On runtimes without subagent dispatch, evaluate each touched lens sequentially in-thread and label the pass `SINGLE-CONTEXT FALLBACK`.
 - **Read-scope disclosure (not restriction)**: Declare the target files upfront; require every seat to list each file and line range it inspected, with a one-line justification for any outside-target read. A finding backed by zero file reads is suspect.
 
@@ -66,7 +66,7 @@ Challenge every proposed component against the **Ladder of Reuse**:
 
 ## 4. Stage 2.5: Four Known Defect Classes (MUST)
 
-Every Track 2 grill MUST interrogate these four defect classes (each previously shipped through a green test suite) and either answer them in the design or explicitly record N/A with a reason:
+Every Watershed ADR grill MUST interrogate these four defect classes (each previously shipped through a green test suite) and either answer them in the design or explicitly record N/A with a reason:
 
 | # | Defect Class | Question to Ask | Field Evidence |
 |---|---|---|---|
@@ -99,5 +99,5 @@ Recompute the frontier after each human answer. Close the cone only when every o
 
 ## 6. Stage 4: Consensus Lock & Repo-Local ADR
 
-- **Track 1**: Summarize the locked `-> Recommended` decision in chat and use [the risk routing table](../../dfs-plan/SKILL.md#choose-the-entry-by-risk-and-scope) to choose a planning, debugging, or locked execution handoff.
-- **Track 2**: Scan `{repo_root}/docs/adr/` for `[0-9]{4}-*.md`, assign the next sequential `NNNN`, and write `{repo_root}/docs/adr/NNNN-<kebab-slug>.md` using [templates/adr-template.md](../templates/adr-template.md). Update `docs/adr/README.md` if present, then hand off the contract-sensitive or coordinated implementation to `dfs-plan`.
+- **Lightweight Trade-Off**: Summarize the locked `-> Recommended` decision in chat and use [the risk routing table](../../dfs-plan/SKILL.md#choose-the-entry-by-risk-and-scope) to choose a planning, debugging, or locked execution handoff.
+- **Watershed ADR**: Scan `{repo_root}/docs/adr/` for `[0-9]{4}-*.md`, assign the next sequential `NNNN`, and write `{repo_root}/docs/adr/NNNN-<kebab-slug>.md` using [templates/adr-template.md](../templates/adr-template.md). Update `docs/adr/README.md` if present, then hand off the contract-sensitive or coordinated implementation to `dfs-plan`.

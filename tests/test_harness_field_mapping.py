@@ -75,6 +75,14 @@ class HarnessFieldMappingTest(unittest.TestCase):
         self.assertEqual(crlf, [], f"CRLF line endings in skill files: {crlf}")
         self.assertEqual(cjk, [], f"CJK characters in English skill docs: {cjk}")
 
+    def test_05_l0_description_budget(self):
+        total = 0
+        for skill in SKILLS:
+            m = re.search(r'^description:\s*"?(.*?)"?\s*$', frontmatter(skill), re.M)
+            self.assertIsNotNone(m, f"{skill}/SKILL.md missing description")
+            total += len(skill) + len(m.group(1))
+        self.assertLessEqual(total, 2800, f"L0 name+description budget exceeded: {total} chars > 2800")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

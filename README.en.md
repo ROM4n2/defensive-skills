@@ -70,7 +70,10 @@ python install.py --target ~/.claude/skills --dry-run
 python install.py --target ~/.claude/skills          # Claude Code
 python install.py --target ~/.agents/skills          # Codex / OpenCode / Pi / generic agents
 
-# Options: --mode copy|link (copy on Windows, link on Unix), --force (replace existing dirs)
+# Options: --pack core|all (core installs 8 engineering skills without dfs-interview; default all = 9),
+#          --mode copy|link (copy on Windows, link on Unix), --force (replace existing dirs)
+# Explicit workflow skills (dfs-repo/dfs-ship/dfs-handoff/dfs-interview) are best invoked via /slash or direct request;
+# clients without disable-model-invocation rely on their explicit descriptions to avoid accidental auto-triggers.
 ```
 
 ### Install the gates (optional, recommended)

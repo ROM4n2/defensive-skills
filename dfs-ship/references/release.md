@@ -70,13 +70,3 @@ Document **Known Limitations** (what this release does NOT fix, plus exact meani
 3. **Schema**: {additive / down-migration + PITR}
 4. **Config / Channel**: {channel revert or N/A because ...}
 ```
-
----
-
-## 4. Release Anti-Patterns
-
-| Rationalization | Hazard | Guard (MUST) |
-|---|---|---|
-| *"Three platforms are green; ship it."* | Untested fourth platform ships broken artifacts. | Audit per-platform coverage; fix red jobs rather than skipping. |
-| *"The pipeline's default release body is fine."* | Users miss breaking changes, limitations, and missing assets. | Verify asset counts/sizes and patch boilerplate notes via `gh release edit`. |
-| *"I'll poll CI in a sleep loop until it finishes."* | Wastes 20–40 minutes of the user's turn. | Run one status check, report run ID + next step, and hand back control. |
