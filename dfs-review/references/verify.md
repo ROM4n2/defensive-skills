@@ -51,10 +51,10 @@ When a benchmark/eval reports 0% lift, total wipeout, or an implausible `1.00`, 
 3. **Falsify One Layer at a Time** in strict order: `Corpus Hygiene -> Observation Channel -> Scoring Metric -> Query/Model Behavior` (never stack two fixes in one run).
 4. **Invalidate Tainted Runs Explicitly**: Label harness-tainted runs `INVALIDATED (root cause)` and treat only post-fix runs as the decision baseline.
 
-### Three RAG / Retrieval Evaluation Gates
-- **Gate 1 — Corpus Hygiene**: Verify explicit extension allowlist and exclusion of hidden IDE/VCS dirs (`.git/`, `.claude/`, etc.) and `.db`/`.db-wal` files. Proof: two back-to-back index builds produce `0 docs / 0 chunks` on run 2 with identical SHA-256 fingerprint.
-- **Gate 2 — Observation Channel**: Grade raw collected tool outputs, never truncated runtime trace strings (e.g. `512B` cap slicing `1.5KB` JSON hits). Proof: `parsed_hits(full_output) == parsed_hits(trace_detail)`.
-- **Gate 3 — Span Coverage Scoring**: When retrieved chunks are wider than ground-truth answer spans, IoU penalizes valid hits (`~0.09..0.25`); grade with per-want recall coverage (`|want ∩ ∪got| / |want|`, capped at `1.0`).
+### Three Evaluation-Harness Gates
+- **Gate 1 — Corpus Hygiene**: Verify explicit input/extension allowlists and exclude hidden IDE/VCS/temp state (proof: two back-to-back builds yield `0` new items and identical fingerprint).
+- **Gate 2 — Untruncated Observation Channel**: Grade raw collected outputs, never truncated runtime trace strings (proof: `parsed_hits(full_output) == parsed_hits(trace_detail)`).
+- **Gate 3 — Metric Validity**: When expected spans/units differ in granularity from graded outputs, verify the scoring function does not penalize exact valid matches (e.g., recall coverage over strict IoU for wide chunks).
 
 ---
 
@@ -78,13 +78,3 @@ When auditing `AGENTS.md` / `.agent-context.md` for drift:
 - Run the anchor's exact test command verbatim (flags like `GOWORK=off`, `-race`, `-count=1` are load-bearing) and verify `git branch --show-current` before and after.
 - Probe **4 drift classes**: (1) `file:line` hop (grep symbol name), (2) hardcoded literal -> config (read call site), (3) per-package file inventory (list directory), (4) enumerated ranges/counts (scan `docs/adr/`, config keys, versions).
 - Recompute prod vs test file counts, LOC splits, and `func Test` counts; report files near per-file line ceilings (e.g. `395/400`) as headroom.
-
----
-
-## 6. Verification Anti-Patterns
-
-| Rationalization | Hazard | Guard (MUST) |
-|---|---|---|
-| *"The review finding sounds plausible, so I'll patch code right away."* | Ghost-defect chasing from hallucinated comments. | Read code and run negative-search/probe proof first; label unreachable claims `REFUTED`. |
-| *"I can verify this claim while cleaning up the function."* | Observer effect confounds the baseline. | Keep verification strictly read-only; zero production edits. |
-| *"Prose explanation of absence is enough."* | Unreproducible subjective claims. | Quote the exact zero-hit negative-search command. |

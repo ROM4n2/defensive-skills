@@ -24,9 +24,9 @@ Load this reference when `dfs-spec` needs to survey external libraries, APIs, pr
 2. Confirm scope with the human if source boundaries matter (single vendor vs comparative, pinned version vs latest).
 3. Tag execution mode: `[HITL]` (scope ambiguity or paywalled/blocked source needs human input) or `[AFK]` (bounded unattended retrieval).
 
-### Phase 1: Repo-Local & `context7` First
+### Phase 1: Repo-Local & Primary Docs First
 1. Check local repository files (`go.mod`, `package.json`, `pyproject.toml`, `docs/adr/`, existing code) to pin exact installed versions and spot existing conventions.
-2. Query `context7` (`resolve-library-id` -> `query-docs`) for official version-matched library documentation before general web retrieval.
+2. Query `context7` when available (else official version-matched docs) before general web retrieval.
 3. Stop as soon as local code + primary docs fully answer the question.
 
 ### Phase 2: External Retrieval (`fetch` / Web Search)
@@ -82,13 +82,3 @@ Deliver the concise brief below in chat (or save under `docs/specs/` if accompan
 ## 6. Retrieval Summary
 - Calls made: {repo/context7 N | external M} | Claims: A={a} B={b} C={c} UNVERIFIED={u}
 ```
-
----
-
-## 4. Research-Specific Anti-Patterns
-
-| Rationalization | Hazard | Guard (MUST) |
-|---|---|---|
-| *"A blog post described a workaround; I'll recommend it as best practice."* | Cargo-cult hacks and insecure patterns. | Label community posts Tier C; prefer Tier A/B primary docs. |
-| *"Web search returned nothing; I'll synthesize a likely answer."* | Hallucination contaminates downstream architecture. | Mark `UNVERIFIED` with blocker; never synthesize unretrieved facts. |
-| *"The topic is broad; I'll dump a 1,000-line overview."* | Context bloat obscures actionable decisions. | Output only the structured Research Brief schema with tier breakdown. |

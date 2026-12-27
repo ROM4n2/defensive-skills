@@ -70,7 +70,10 @@ python install.py --target ~/.claude/skills --dry-run
 python install.py --target ~/.claude/skills          # Claude Code
 python install.py --target ~/.agents/skills          # Codex / OpenCode / Pi / 通用代理
 
-# 常用参数：--mode copy|link（Windows 默认 copy，Unix 默认 link）、--force（覆盖已有目录）
+# 常用参数：--pack core|all（core 为 8 个工程交付技能，不含 dfs-interview；默认 all 为全部 9 个）、
+#          --mode copy|link（Windows 默认 copy，Unix 默认 link）、--force（覆盖已有目录）
+# 显式工作流技能（dfs-repo/dfs-ship/dfs-handoff/dfs-interview）建议通过 /slash 或明确请求触发；
+# 不支持 disable-model-invocation 的客户端依赖各自精简后的 description 避免日常误触发。
 ```
 
 ### 安装门禁（可选但推荐）

@@ -37,6 +37,10 @@ There is no bundled benchmark runner: use the language's own tooling below and q
 - **Valgrind**: Verify `0 errors from 0 contexts` for memory leak checks.
 - **Done when**: ASan/UBSan/TSan/Valgrind exits cleanly with 0 errors and before/after throughput numbers are recorded.
 
+### Node / TypeScript & Rust Profiling
+- **Node / TS**: `node --cpu-prof script.js` / `vitest bench` (or `node --inspect` heap snapshot).
+- **Rust**: `cargo bench` / `cargo test --release` (pair with `miri` or `RUSTFLAGS=-Zsanitizer=thread` where applicable).
+
 ### SQL Query Plan Protocol (MySQL / PostgreSQL / SQLite)
 - **Execution plan**: `EXPLAIN ANALYZE SELECT ...` (MySQL/Postgres) or `EXPLAIN QUERY PLAN SELECT ...` (SQLite); `EXPLAIN FORMAT=TREE SELECT ...` for MySQL trees.
 - **Index rules**:
@@ -46,20 +50,9 @@ There is no bundled benchmark runner: use the language's own tooling below and q
 
 ---
 
-## 3. Performance Anti-Patterns
+## 3. Performance Optimization Report Schema (For Substantial Optimizations)
 
-| Rationalization | Hazard | Guard (MUST) |
-|---|---|---|
-| *"This rewrite looks faster, so I'll skip benchmarks."* | Intuitive edits often regress cache locality or branch prediction. | Present concrete before/after `ns/op` or latency receipts from identical commands. |
-| *"The data race is just a benign counter read."* | Undefined behavior and silent corruption under Go/C++ memory models. | Zero-race invariant: `-race` / TSan MUST exit `0` with 0 warnings. |
-| *"I'll optimize this helper taking 0.1% of CPU."* | Amdahl's Law trap adds complexity for zero system gain. | Profile first; optimize only verified hot paths. |
-| *"One run dropped latency by 20%, so we're done."* | OS jitter, CPU scaling, and warmup noise falsify single runs. | Run repeated samples (`-count=5`) and compare statistically (`benchstat`). |
-
----
-
-## 4. Performance Optimization Report Schema
-
-A speedup claim backed by only one run is not a result; always fill both Before and After columns from identical commands:
+For small localized speedups, a 2–3 line before/after receipt from identical commands suffices. Use the full table below for substantial optimizations; single-run claims are invalid (run `-count=5` / `benchstat` or equivalent repeated samples):
 
 ```markdown
 # Performance Optimization Report: [Component Name]

@@ -26,7 +26,7 @@ Scan changed files first and skip every absent artifact class. **Required Skip R
 | SRE & Availability | `sre-resilience` | Timeouts, bounded retries, failure containment, resource limits |
 
 ### Dispatch, Read-Scope Disclosure & Ownership Rules
-- **Runtime-neutral dispatch**: Dispatch active seats concurrently with read-only tools (`delegate_task` first; optional `invoke_subagent` fallback only if the base agent exists — the `Owns` column defines the job, never the base agent name). On clients without subagent dispatch, run each active seat sequentially in-thread and mark the report **`SINGLE-CONTEXT FALLBACK`**.
+- **Runtime-neutral dispatch**: Dispatch active seats concurrently with read-only permissions via your runtime's native subagent tool (the `Owns` column defines the job, never a specific agent name). On clients without subagent dispatch, run each active seat sequentially in-thread and mark the report **`SINGLE-CONTEXT FALLBACK`**.
 - **Read-scope disclosure (not restriction)**: Declare the target diff upfront; every seat MUST list all files + line ranges it read and give a one-line reason for any outside-target read. A finding with zero reads behind it is suspect.
 - **One Concept, One Owner**: Client-state races belong to `frontend-architect`; memory-level races belong to `perf-profiler`. Transaction scope belongs to `dba-optimizer`; measured mutex contention belongs to `perf-profiler`. A cross-check seat may report, but synthesis folds it into the owning seat's line. If a seat reports outside its `Owns` column, flag an unowned surface explicitly.
 
@@ -52,7 +52,7 @@ Before synthesis, verify every **P0 and P1** finding with an independent read-on
 Because specialist seats overlap by construction (e.g., one missing index hits `dba-optimizer`, `perf-profiler`, and `sre-resilience`), printing raw seat output inflates defect counts:
 - **One underlying defect -> one finding**: Merge duplicates into one entry naming **all** proposing seats, keeping the **highest** proposed severity and the single most concrete failure scenario.
 - **Checkable invariant**: Collapsed finding count `M` MUST be **strictly less than** raw seat finding count `N` whenever overlap occurred; record both `M` and `N` in the header (if `M == N`, confirm explicitly that zero duplicate defects existed across seats).
-- Every proposal adding new code or a dependency MUST include a **Reuse Ladder Check** (stdlib / existing repo module first).
+- Every proposal adding new code or a dependency MUST include a **Reuse Ladder Check** (see `dfs-spec/references/grill.md`).
 
 ---
 
@@ -82,14 +82,3 @@ Because specialist seats overlap by construction (e.g., one missing index hits `
 ### Reuse Ladder Check
 - **[Proposal]**: In-memory header cache -> covered by stdlib `map[string]Header`; zero new dependencies.
 ```
-
----
-
-## 5. Multi-Domain Audit Anti-Patterns
-
-| Rationalization | Hazard | Guard (MUST) |
-|---|---|---|
-| *"All 6 seats are valuable, so I'll dispatch all of them on a small diff."* | Token burn and manufactured nitpicks. | Cap at 2–3 seats strictly matching present artifacts; write skip receipts. |
-| *"A seat reported P0, so I'll mark it confirmed without checking."* | False-positive panics from missed call-site guards. | Run Phase 1.5 independent skeptic read on every P0/P1 finding. |
-| *"I'll print every seat's list separately to look thorough."* | Inflated counts hide real priorities. | Enforce strict collapse (`M < N`) into one finding per root defect. |
-| *"Audit complete — no ordered remediation steps needed."* | Passive report leaves debt unaddressed. | Always close with an ordered Consensus Action Plan + Reuse Ladder check. |

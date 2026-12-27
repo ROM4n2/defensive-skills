@@ -1,6 +1,6 @@
 ---
 name: dfs-review
-description: "Run a strictly read-only semantic diff review, verify audit claims with physical evidence, or coordinate a bounded 2-3 specialist audit on multi-domain changes before merge. NOT for editing code or applying fixes (use dfs-exec), diagnosing runtime failures or outages (use dfs-debug), pre-code planning (use dfs-plan), or designing new architecture (use dfs-spec)."
+description: "Read-only semantic diff review, physical claim verification, or bounded 2-3 specialist audit before merge. Never edits code."
 license: MIT
 metadata:
   version: 4.3.0
@@ -43,18 +43,17 @@ Cold read-only review is required for risky, ambiguous, or cross-surface changes
 
 ## The 4-Step Milestone / PR Evaluation Procedure
 
-`Step 1: Locate Diff & Gate Scope` -> `Step 2: Standards Fallback` -> `Step 3: Cold Read-Only Evaluation` -> `Step 4: Verdict & Hand-Back`
+`Step 1: Locate Diff & Gate Scope` -> `Step 2: Standards Anchor` -> `Step 3: Cold Read-Only Evaluation` -> `Step 4: Verdict & Hand-Back`
 
 ### Step 1: Locate Diff & Declare Mechanical Gate Scope
 - Pass `worktree_dir`, `base_sha`, and `diff_scope` so the Evaluator pulls `git diff --stat` and per-file `git diff` directly via read-only commands (eliminating paste-truncation blind spots). Inline-paste diffs ONLY for tiny changes (a few dozen lines) or environments lacking read-only shell access.
 - Attach executed checks with their exact commands, results, scope and tree/SHA. Label Builder `dfs-cli run` evidence as `quick`. For merge readiness, separately record independent acceptance on the tested candidate, or `unverified`; follow [references/acceptance.md](references/acceptance.md).
 
-### Step 2: Pull Applicable Standards (Only Missing Delta)
-- Honor repo-local linters, `AGENTS.md`, and `INVARIANTS.md` first.
-- Fall back to reading `~/.config/dfs/standards/<lang>.md` **only** for touched languages lacking repo-local rules.
+### Step 2: Pull Applicable Standards
+- Honor repo-local linters, `AGENTS.md`, and `INVARIANTS.md`.
 
 ### Step 3: Execute 1 Cold Read-Only Evaluation
-- Dispatch 1 isolated subagent with read-only tools only (`delegate_task` or native subagent tool) using [templates/code-reviewer-prompt.md](templates/code-reviewer-prompt.md).
+- Dispatch 1 isolated subagent with read-only tools only (via your runtime's native subagent tool) using [templates/code-reviewer-prompt.md](templates/code-reviewer-prompt.md).
 - **Single-Context Fallback (Multi-Client Rule)**: On clients lacking subagent dispatch, perform the exact same structured read-only rubric pass in-thread using [templates/code-reviewer-prompt.md](templates/code-reviewer-prompt.md) and label the output header **`SINGLE-CONTEXT FALLBACK`**.
 - **Always Audit Semantic Red Cards 6–10**:
   6. *Dead-green / vacuous / presence-only tests* (empty loops, copied logic, `assert size > 4000` without SSOT provenance).

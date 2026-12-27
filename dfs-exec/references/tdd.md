@@ -8,7 +8,7 @@ Load this reference when authoring contract tests, auditing test quality against
 
 `Step 1: Contract Tests (RED)` -> `Step 2: Red Baseline` -> `Step 3: Cohesive Green & Flatten` -> `Step 4: Targeted Probe`
 
-1. **Step 1 — Write Contract Tests First**: Author behavior-driven contract tests covering happy paths, error classification, and boundary extremes before production code. Follow repo-local test conventions first, falling back to `~/.config/dfs/standards/<lang>.md`.
+1. **Step 1 — Write Contract Tests First**: Author behavior-driven contract tests covering happy paths, error classification, and boundary extremes before production code, following repo-local test conventions.
 2. **Step 2 — Confirm Red Baseline**: Run `test_cmd` once. Confirm non-zero exit (`exit != 0`) matches missing behavior or unimplemented contract (not an accidental syntax typo).
 3. **Step 3 — Batch Minimal Implementation & Guard-Clause Flatten**: Implement minimal cohesive production code in the warm thread (YAGNI; Guard Clauses `<= 2` nesting levels). Run the targeted command, then `dfs-cli run <target>` until `exit 0` with quoted `Ran N tests` / pass count and zero skipped tests.
 4. **Step 4 — Targeted Anti-Fake-Green Probe (Scoped, Not Ritual)**: Skip edit-break-revert mutation drills for routine linear code that already failed Step 2 on the exact assertion. Run a targeted probe **ONLY** when:
@@ -55,22 +55,19 @@ When adding or fixing a shared policy, classifier, redactor, or gate rule govern
 
 ---
 
-## 4. Tiered, Change-Aware Test Runners (For Slow Suites)
+## 4. Slow-Suite Partitioning (Native First)
 
-When test wall-clock time tempts `--no-verify`, build a tiered runner instead of skipping tests:
-- **Zero Silent Skips**: Discover `tests/**/test_*.py` from disk every run; never maintain a hardcoded list.
-- **AST-Only Marker Inspection**: Parse top-level `TEST_TIER = "heavy"` and `WATCHED_PATHS = [...]` with `ast.parse` + `ast.literal_eval` — never import test modules during discovery.
-- **Change-Aware Selection (`--changed`)**: Always run the entire `fast` tier plus only `heavy` modules whose `WATCHED_PATHS` or `shared_core_prefixes` changed (use exact path/directory prefix matching, not loose substring globs).
-- **Budget as a Gate (`--enforce-budget`)**: Measure per-module duration inline; enforce `fast_budget_seconds` (default 15 s) in CI (not pre-commit) to force slow tests into `heavy`.
-- **CI Matrix SSOT**: Emit `--list-json` (`{mode, fast, heavy, selected}`) so CI reads tiers from the runner instead of duplicating lists in YAML.
-- **Capture-and-Replay Logs**: Capture negative-path test output and replay full output only on non-zero exit; print `[OK] <desc> (Ran N tests)` on pass so intentional `[FAIL]` strings never pollute green logs. Write failure logs to `TMPDIR` and set `SOURCE_DATE_EPOCH` at process startup before spawning children.
+Prefer native runner selection (`pytest -m`, `go test`, Vitest/Jest filters, CI matrix, or `dfs-cli` scopes/impact) before writing a custom tiered runner. If a custom Python tiered runner is still required:
+- **Zero Silent Skips & AST-Only Inspection**: Discover `tests/**/test_*.py` from disk every run and parse top-level `TEST_TIER = "heavy"` / `WATCHED_PATHS` via `ast.parse` + `ast.literal_eval` (never import during discovery).
+- **Exact Prefix Selection (`--changed`)**: Run all `fast` tests plus `heavy` modules whose `WATCHED_PATHS` or `shared_core_prefixes` changed (exact path prefixes, never loose globs).
+- **Budget & Matrix SSOT**: Enforce `fast_budget_seconds` in CI (`--enforce-budget`, not pre-commit) and emit `--list-json` so CI avoids duplicating lists.
+- **Capture-and-Replay Logs**: Capture negative-path test output and replay full logs only on failure; write failure logs to `TMPDIR` and set `SOURCE_DATE_EPOCH` before spawning children.
 
 ---
 
-## 5. Acceptance Recipes A–E & Stage 2.5 Pre-Check (Physical Receipts)
+## 5. Acceptance Recipes A–E & Known Defect Pre-Check (Physical Receipts)
 
-Exit code `0` proves "nothing crashed", not "the result is right". Before handing the milestone to `dfs-review`:
-- **Known Defect Classes Pre-Check**: Verify (1) permanent errors never masquerade as retryable `503`/`429`, (2) cancelled-context teardown uses a detached context, (3) progress counters report absolute state across resume/no-op, (4) no duplicated boundary rule can drift.
+Exit code `0` proves "nothing crashed", not "the result is right". Before handing the milestone to `dfs-review`, confirm the 4 Known Defect Classes from `dfs-spec/references/grill.md` (error classification, cancelled-context teardown, absolute progress, single-source boundary rules) and run applicable recipes:
 - **Recipe A — Before/After Snapshot Regression (DB / Generated Files / Migrations)**: Capture read-only table row counts, aggregate sums, distinct versions, and output file SHA-256 before and after running. Unchanged counts/sums prove idempotency; identical SHA-256 proves behavior preservation; any unexpected key delta is a finding.
 - **Recipe B — State-Machine Kill/Resume Drill (Persistent Jobs)**:
   1. Start the long-running job and hard-kill mid-flight (`kill -9`) to simulate crash.

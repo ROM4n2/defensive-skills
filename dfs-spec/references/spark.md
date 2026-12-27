@@ -16,7 +16,7 @@ Classify upfront and announce before doing heavy work:
 
 ### Phase 2: Codebase & Primary Docs Grounding
 1. Inspect existing repository modules, manifest dependencies, and standard library capabilities before inventing abstractions.
-2. Query `context7` (or `fetch` primary vendor docs) to confirm real API capabilities and constraints for any external library under consideration.
+2. Query `context7` (when available) or `fetch` primary vendor docs to confirm real API capabilities and constraints for any external library under consideration.
 3. Cite existing patterns or prior art found in the repository.
 4. **Safety-Invariant Test Back-Trace**: Before recommending removal or relaxation of locks, guards, caching boundaries, or validation passes for latency/UX gains, grep existing E2E and regression tests pinning that guard.
 
@@ -100,15 +100,6 @@ When designing an AI agent, CLI/runtime harness, or retrieval pipeline, enforce 
 
 ## Self-Review Checklist
 - [ ] Zero `TODO` / `TBD` placeholders
-- [ ] Ladder of Reuse verified (stdlib / existing modules preferred)
+- [ ] Reuse Ladder verified (see `dfs-spec/references/grill.md`)
 - [ ] Four Known Defect Classes addressed or marked N/A
 ```
-
----
-
-## 5. Spark-Specific Anti-Patterns
-
-| Rationalization | Hazard | Guard (MUST) |
-|---|---|---|
-| *"I'll add flexible abstractions now in case we need Kafka later."* | YAGNI bloat and maintenance drag. | Propose Minimalist Option A first; enforce Ladder of Reuse. |
-| *"The user asked a quick feasibility question; I'll write a 200-line spec."* | Process bureaucracy stalls velocity. | Honor Three-Path Classification: Spikes get a 2–3 sentence probe plan. |

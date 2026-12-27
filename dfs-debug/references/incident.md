@@ -21,7 +21,7 @@ Load this reference when `dfs-debug` is handling an active production outage, se
    - **P1**: Major user-facing degradation or latency spike `> 5x` baseline.
    - **P2**: Non-critical subsystem failure or internal tooling outage.
 2. Freeze deployments and non-essential background jobs.
-3. Capture live resource/process/port diagnostics via `system-monitor` (or platform telemetry) without blocking mitigation.
+3. Capture live resource/process/port diagnostics via platform telemetry (processes, ports, CPU/memory) without blocking mitigation.
 
 ### Phase 2: Immediate Containment (Stop the Bleeding)
 1. Apply the fastest reversible mitigation:
@@ -35,24 +35,13 @@ Load this reference when `dfs-debug` is handling an active production outage, se
 2. Assemble a chronological timeline citing exact timestamps (`T_0` trigger, `T_detect` alert, `T_mitigate` containment, `T_recover` baseline restored).
 
 ### Phase 4: Blameless Postmortem & Preventative Gates
-1. Write `docs/postmortems/YYYY-MM-DD-<incident-slug>.md` using §4 below (mandatory for all P0 and P1 events).
+1. Write `docs/postmortems/YYYY-MM-DD-<incident-slug>.md` using §3 below (mandatory for all P0 and P1 events).
 2. Run **blameless 5-Whys** tracing every failure to missing tests, alerts, timeouts, or architectural guardrails — never human blame.
-3. Convert recurring systemic failure modes into permanent CI / pre-commit blockers via `dfs-repo` (with negative-fixture proof).
+3. Convert recurring systemic failure modes into permanent CI / pre-commit blockers via `dfs-repo` (with negative-fixture proof). Good intentions ("be more careful") are not controls.
 
 ---
 
-## 3. Incident Anti-Patterns
-
-| Rationalization | Hazard | Guard (MUST) |
-|---|---|---|
-| *"Let me attach a debugger while users see 500s."* | Prolonged MTTR and SLO budget exhaustion. | Mitigate first (rollback / flag / shed load) before deep debugging. |
-| *"Developer X forgot a parameter, so we'll remind the team."* | Blaming individuals ignores missing automated checks. | Blameless 5-Whys: trace to missing lint, type check, test, or gate. |
-| *"Metrics recovered, so we can skip the postmortem."* | Unrecorded incidents recur identically. | Archive P0/P1 postmortems in `docs/postmortems/` with owners and dates. |
-| *"We will be more careful next time."* | Good intentions are not engineering controls. | Action items MUST be code gates (`dfs-repo`), automated tests, or alerts. |
-
----
-
-## 4. Blameless Postmortem Template (`docs/postmortems/YYYY-MM-DD-<incident>.md`)
+## 3. Blameless Postmortem Template (`docs/postmortems/YYYY-MM-DD-<incident>.md`)
 
 ```markdown
 # Postmortem: [Incident Summary Title]

@@ -1,10 +1,10 @@
 # DFS-PLAN Worked Examples (`references/plan-example.md`)
 
-Loaded on demand by `dfs-plan/SKILL.md`. Illustrates **Track S/M (Inline Contract)** and **Track L (Milestone Spec)**.
+Loaded on demand by `dfs-plan/SKILL.md`. Illustrates **Inline Contract** and **Milestone Spec**.
 
 ---
 
-## Example 1: Track S/M — Inline Contract (Zero Plan Document)
+## Example 1: Inline Contract (Zero Plan Document)
 
 Task: *"Make `dfs-cli run` reject a green run that executed zero test cases."*
 
@@ -26,7 +26,7 @@ Notice: zero micro-task prompt scaffolds, zero multi-step checkboxes, zero stand
 
 ---
 
-## Example 2: Track L — Milestone Spec Handshake
+## Example 2: Milestone Spec Handshake
 
 When separately verifiable milestones need sequencing and coordination (e.g., SQLite store + Go service layer + client FFI):
 

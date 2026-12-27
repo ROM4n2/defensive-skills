@@ -45,14 +45,3 @@ Verify `git status` clean and tests green (`exit 0`). In repositories pinning an
 ### Step 6: Terminal-Project Branch Consolidation & Link-Aware Doc Archival
 - **Branch consolidation**: Fast-forward record branch (`git merge --ff-only`), delete contained branches (`git branch -d`), and for `--no-merged` experiment branches prove *superseded* per file (`git diff --quiet <branch>:<file> <record>:<file>` empty) before tagging `git tag -a archive/<name> <tip> -m "<reason>"` and deleting the branch. Verify every deleted tip remains reachable via `<record>` or `archive/*`.
 - **Link-aware archival**: After moving Markdown docs into `archive/`, resolve every relative `](target)` against its pre-move path, map through the move table, re-relativize (skipping trailing-slash-only churn), and assert `broken == 0`. Edit CRLF-contract docs in bytes. Never hand-patch a status field inside a generated file — edit its emitter and re-run it.
-
----
-
-## 2. Maintenance Anti-Patterns
-
-| Rationalization | Hazard | Guard (MUST) |
-|---|---|---|
-| *"I ran `git -C .worktrees/foo status` and it looked clean, so I'll delete it."* | If `foo` lacks `.git`, Git reads the parent repo instead (false negative). | Confirm via `git worktree list` and `ls -a` before trusting `git -C`. |
-| *"It's named `*.db.bak-*`, so it's disposable junk."* | May hold unique unbackfilled schema or user state. | Compare read-only schema + row counts against canonical backup and confirm first. |
-| *"`--no-merged` flagged an experiment branch, so I'll leave it forever or `-D` it blindly."* | Either branch bloat or silent deliverable loss. | Prove byte-identical superseded state -> annotated `archive/<name>` tag -> delete branch. |
-| *"I'll hand-edit the status string inside the generated receipt."* | Next regeneration silently reverts the edit. | Modify the emitting script and re-run it. |

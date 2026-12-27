@@ -1,6 +1,6 @@
 ---
 name: dfs-repo
-description: "Initialize repository governance and chained local anti-leak hooks (overlay default or neutral owned scaffold), onboard an unfamiliar codebase into .dfs/repo-map.md, prune leftover worktrees and branches safely, or codify recurring defects into 0-token mechanical gates. NOT for feature design (use dfs-spec), pre-code task contracts (use dfs-plan), feature coding or refactoring (use dfs-exec), debugging bugs (use dfs-debug), code review (use dfs-review), or DB migrations and releases (use dfs-ship)."
+description: "Explicit repository governance: install chained anti-leak hooks (overlay or owned), map codebases into .dfs/repo-map.md, prune worktrees safely, or codify 0-token gates."
 license: MIT
 metadata:
   version: 4.3.0

@@ -27,7 +27,7 @@ Before reorganizing code, ask: **can this be deleted entirely?**
 ### Step 2: Flatten & Consolidate
 Apply in order:
 1. **Guard Clause Flattening**: Max **2 levels** of indentation. Return early on preconditions and invalid states so the happy path reads straight down.
-2. **Ladder of Reuse**: Level 0 (YAGNI delete) -> Level 1 (Stdlib built-ins) -> Level 2 (Existing dependencies) -> Level 3 (Minimal custom code).
+2. **Ladder of Reuse**: Prefer deleting code, then stdlib, existing dependencies, and minimal custom code (see `dfs-spec/references/grill.md`).
 3. **Extract Cohesive Helpers**: Split functions `> 40` lines into focused single-purpose pure helpers. Confirm exact count `N` passes.
 
 ### Step 3: Deepen Modules
@@ -68,9 +68,9 @@ When splitting a large test file into focused modules by surface:
 
 ---
 
-## 6. Output Schema: Quantitative Delta Report
+## 6. Output Schema: Quantitative Delta Report (For Substantial Refactors)
 
-Every pure refactoring deliverable MUST end with this summary:
+For small localized cleanups, a 2–3 line before/after receipt (`N` tests conserved + key delta) suffices. Use this summary for substantial structural refactors:
 
 ```markdown
 # Code Refactoring Summary: [Target Module]
@@ -82,13 +82,3 @@ Every pure refactoring deliverable MUST end with this summary:
 - **Seam & Conservation Proof** (if splitting): <test count N -> N, IDs/asserts conserved, mock reachability verified>
 - **Test Integrity**: PASS — all N tests passing (Green-to-Green preserved)
 ```
-
----
-
-## 7. Refactor-Specific Anti-Patterns
-
-| Rationalization | Hazard | Guard (MUST) |
-|---|---|---|
-| *"There are no tests, but I'll refactor carefully."* | Undetected regressions in untested code. | Require green baseline `N` first; write contract tests in a separate prior commit. |
-| *"A test failed after flattening, so I updated the assertion."* | Silent regression disguised as cleanup. | NEVER modify test assertions during pure refactoring. |
-| *"I'll batch cleanups across 10 files into one mega-commit."* | Unreviewable diff; impossible to bisect rollback. | Commit atomically per concern (`delete`, `flatten`, `stdlib`, `deepen`). |

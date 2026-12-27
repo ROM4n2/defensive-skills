@@ -98,6 +98,13 @@ class InstallTest(unittest.TestCase):
         self.assertTrue(entry.is_symlink(), "link mode did not create a symlink")
         self.assertTrue((entry / "SKILL.md").is_file())
 
+    def test_08_pack_core_excludes_interview(self):
+        expected = [n for n in TREE if n != "dfs-interview"]
+        proc = run_install(self.target, "--pack", "core", "--mode", "copy")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(sorted(p.name for p in self.target.iterdir()), expected)
+        self.assertEqual(len(expected), 8)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
