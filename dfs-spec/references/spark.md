@@ -18,6 +18,7 @@ Classify upfront and announce before doing heavy work:
 1. Inspect existing repository modules, manifest dependencies, and standard library capabilities before inventing abstractions.
 2. Query `context7` (or `fetch` primary vendor docs) to confirm real API capabilities and constraints for any external library under consideration.
 3. Cite existing patterns or prior art found in the repository.
+4. **Safety-Invariant Test Back-Trace**: Before recommending removal or relaxation of locks, guards, caching boundaries, or validation passes for latency/UX gains, grep existing E2E and regression tests pinning that guard.
 
 ### Phase 3: Socratic Dialogue & Dual-Lens Trade-Off Matrix
 - **Step 0 — User Value & Journey**:
@@ -38,13 +39,14 @@ On approach approval, write `docs/specs/YYYY-MM-DD-<topic>-design.md` using the 
 
 ---
 
-## 2. AI Agent & Harness Architecture Guardrails (11-System Empirical Baseline)
+## 2. AI Agent & Harness Architecture Guardrails (Empirical Baseline)
 
-When designing an AI agent, runtime harness, or retrieval pipeline, enforce these four baselines:
+When designing an AI agent, CLI/runtime harness, or retrieval pipeline, enforce these five baselines:
 1. **Zero Black-Box Agent Frameworks in Core Loops**: Avoid LangChain, LangGraph, CrewAI, or AutoGen for core execution loops; they obscure token budgets, break prompt caching, and hinder deadlock debugging. Build on native concurrency (`asyncio` / `Promise` / Go `goroutine` + `context.WithCancelCause`) with a flat **Middleware Pipeline** once `>= 3` orthogonal turn controls exist.
 2. **Zero Vector RAG Over Mutating Source Code**: Use deterministic lexical/structural navigation (`ripgrep`, `glob`, AST/tree-sitter, repo `AGENTS.md`) for live source code. Reserve FTS5 + vector hybrid retrieval strictly for static/semi-static documentation corpora.
 3. **Bit-Perfect Prefix Normalization (KV Cache Economics)**: Deterministically sort tool schemas and freeze static system-prompt prefixes across turns. Never inject per-turn timestamps, random UUIDs, or mutating memory blobs into the system prefix.
 4. **Tool Poka-Yoke & Deferred Discovery (`> 15` Tools)**: Above 15 tools, mandate deferred on-demand loading (`tool_search`) so schemas do not consume >40% of context. Split mutually exclusive parameters into separate single-purpose tools, constrain finite string arguments to closed enums, and return structured error JSON with `suggested_action`.
+5. **Agent Non-TTY Output Economics**: Split TTY vs non-TTY behavior. Every progress line on a non-TTY pipe persists in LLM context and crowds out bounded failure readbacks; keep routine progress silent or ultra-sparse on non-TTY streams, interrupting immediately only on high-signal anomalies (first failure, real stall, or phase anomaly).
 
 ---
 

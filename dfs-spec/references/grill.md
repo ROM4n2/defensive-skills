@@ -60,6 +60,7 @@ Challenge every proposed component against the **Ladder of Reuse**:
 - **Level 1 (Stdlib / Existing Code)**: Can the standard library or an existing repo module solve this in a few lines?
 - **Level 2 (Existing Dependencies)**: Can an already-installed dependency satisfy this without adding a new package?
 - **Level 3 (Minimal New Code)**: Justify new code or dependencies only after Levels 0–2 fail.
+- **Safety-Invariant Test Back-Trace**: Before recommending removal or relaxation of locks, guards, caching boundaries, or validation passes for latency/UX gains, grep existing E2E and regression tests pinning that guard.
 
 ---
 

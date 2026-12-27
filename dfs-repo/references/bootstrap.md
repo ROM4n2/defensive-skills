@@ -30,7 +30,7 @@ Always refuse a subdirectory target; governance initializes strictly at reposito
 2. **Install**: `dfs-cli install [--target <dir>] [--agent none|claude|pi]` mounts an **overlay** `pre-commit` hook that calls `dfs-cli check --mode pre-commit` and then forwards to the repository's existing hook, propagating its exit code. The Git hook is kept in repository Git metadata. Host-specific options can also write project-local Stop wiring.
 3. **Chaining rules**:
    - Fast local checks run first, then the upstream hook — never the reverse (an upstream failure must not mask a leaked secret).
-   - `pre-push` receives refs on `stdin` exactly once; the installer caches `stdin` so both stages read every ref line.
+   - Existing upstream hooks (including `.githooks/pre-push`) are forwarded unchanged; `dfs-cli check --mode pre-push` is wired separately as an opt-in push hook rather than installed automatically.
    - **Never skip silently**: if an expected upstream hook is missing, emit an explicit warning to `stderr` so "missing gate" never looks identical to "passed gate".
 4. **Protection**: never silently overwrite a project-owned hook. Preserve by default, adopt with explicit confirmation, and print the exact revert command for any `core.hooksPath` change.
 
@@ -38,9 +38,14 @@ Always refuse a subdirectory target; governance initializes strictly at reposito
 
 ### Pi Stop integration
 
-Use dfs-cli v4.3.0 or later and preview `dfs-cli install --agent pi --dry-run` before installing. `dfs-cli install --agent pi` writes `.pi/extensions/dfs-cli.ts` in the project; it does not install the skills. Check that Pi trusts the project extension, then reload extensions or restart the session.
+Use `dfs-cli v5.0+` and preview `dfs-cli install --agent pi --dry-run` before installing. `dfs-cli install --agent pi` writes `.pi/extensions/dfs-cli.ts` in the project; it does not install the skills. Check that Pi trusts the project extension, then reload extensions or restart the session. Re-run `dfs-cli install --agent pi` after upgrading `dfs-cli`.
 
-In dfs-cli v4.3.0, the Pi extension allows at most one corrective retry. Automation should read the final `[DFS-PI]` verdict from stderr: only `pass` is success; `blocked`, `unavailable`, or a missing marker are not. Pi can exit 0 with a blocked verdict; already streamed output is not withdrawn. This is not the same as the CLI's default three-block directive or independent repository acceptance.
+With `dfs-cli v5.0+`, the Pi extension uses the strict `dfs-stop/1` four-state protocol (`pass`, `clean`, `blocked`, `unavailable`) and allows up to `3` corrective retries per run (subject to the repository's `max_stop_failures`). Automation should read the final `[DFS-PI]` verdict from stderr: both `pass` (dirty tree matching receipt) and `clean` (clean or private-only worktree) are non-blocking; `blocked`, `unavailable` (including empty stdout, malformed JSON, timeout, or guard crash), or a missing marker are not verified. Pi can exit `0` with a `blocked` or `unavailable` verdict; already streamed output is not withdrawn. Neither is a substitute for independent repository acceptance.
+
+### Host Limitations & Isolation Notes
+
+- **Claude Code Stop fail-open limit**: On guard crash (`exit 1`), timeout, missing binary, invalid JSON, or empty stdout, Claude Code's `Stop` hook fails open (and `"onFailure": "block"` has no effect on `Stop`). `dfs-cli` writes no false receipt, so authoritative enforcement relies on `pre-commit`, `pre-push`, and CI.
+- **Pi background task artifacts**: `bg_run` writes `.pi/tasks/<session>-<pid>/` inside the repo. Never ignore all of `.pi/`; if confirmed generated task logs disrupt `dfs-cli run`, users may manually add root-anchored `/.pi/tasks/` to `.git/info/exclude` (safe on `dfs-cli v5.0+`, whose tree hashing preserves tracked-but-ignored files).
 
 ## 3. One Gate, Three Progressive Layers (`dfs-cli check`)
 
@@ -51,7 +56,7 @@ In dfs-cli v4.3.0, the Pi extension allows at most one corrective retry. Automat
 | `--mode ci` | Remote CI | Full-repository hygiene, whole-graph Python AST structure (`[CYCLE]`, `[FANOUT]`, `[FUNC_LEN]`, `[NEST]`, `[CLASS]`, `[STUB]`, `[VACUOUS_TEST]`), repo-map freshness, full leak scan |
 | `--mode pre-push` | Optional local pre-push | Commit-diff and commit-message leak scan with a fail-closed `--budget-s` (default `180s`) |
 
-- **Single-step debugging**: `--only hygiene|structure|map-status|leak` runs one layer without the rest.
+- **Single-step debugging**: `dfs-cli check --mode ci --only hygiene|structure|map-status|leak` (or `--mode pre-commit --only hygiene|leak`) runs one layer without the rest.
 - **Legacy repos (ratchet)**: never land a gate red on day one. Generate baselines with `dfs-cli check --emit-baseline` (hygiene) and `dfs-cli check --emit-baseline --only structure` (structure), which write `data/repo_hygiene.json` / `data/repo_structure.json`. Enforce monotonic decrease in CI with `--ratchet-guard`; always print absorbed `n/total` visibly — never suppress silently.
 - **Exit contract**: binary `0` allow / `1` block. Every block prints `[BLOCK]` (cause) + `[NEXT]` (the exact next action) — follow them verbatim.
 

@@ -61,7 +61,7 @@ Throughout: **ban `SELECT *`** against altered tables (explicit column lists kee
 ## Delivery CLI Surface
 
 - `dfs-cli check --mode ci` — authoritative pre-tag gate (hygiene, structure, map freshness, leak scan). Exit `0` allow / `1` block with `[BLOCK]` + `[NEXT]`.
-- `dfs-cli run [target]` — full/targeted test receipt bound to the exact worktree tree hash; the pre-flight evidence for tagging.
+- `dfs-cli run --fresh` — uncached full pre-tag verification bound to the exact worktree tree hash (`dfs-cli run [target]` for narrower checks; `dfs-cli receipt --markdown` for shareable summaries).
 - Changelog input comes from Git history, not a generator: `git log <last-tag>..HEAD --oneline` grouped by Conventional Commit type.
 
 ---

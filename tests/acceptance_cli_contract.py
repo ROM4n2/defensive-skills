@@ -102,10 +102,10 @@ def test_documented_acceptance_path(candidate, tmp_path):
     cli = shutil.which("dfs-cli")
     assert cli, "compatibility job must install its pinned CLI"
     profile = os.environ["DFS_ACCEPTANCE_PROFILE"]
-    assert profile in {"stable", "acceptance", "pi", "current"}
+    assert profile in {"stable", "acceptance", "pi", "current", "go-v5"}
     assert ("--acceptance" in run(builder, [cli, "run", "--help"])) == (profile != "stable")
     assert ("--require-acceptance" in run(builder, [cli, "check", "--help"])) == (profile != "stable")
-    if profile in {"pi", "current"}:
+    if profile in {"pi", "current", "go-v5"}:
         verify_pi_and_stop_contract(builder, cli)
     assert "1 passed" in run(builder, [cli, "run"])
     assert (builder / ".git" / "dfs-state.json").is_file()
@@ -145,8 +145,25 @@ def test_documented_acceptance_path(candidate, tmp_path):
     assert "1 passed" in run(verifier, [cli, "run"])
     assert "no acceptance receipt matches" in run(verifier, check, code=1)
 
-    if profile == "current":
+    if profile in {"current", "go-v5"}:
         verify_noninteractive_child_stdin(builder, cli)
+    if profile == "go-v5":
+        verify_go_v5_skill_contracts(builder, cli)
+
+
+def verify_go_v5_skill_contracts(repo, cli):
+    extension = (repo / ".pi" / "extensions" / "dfs-cli.ts").read_text(encoding="utf-8")
+    assert "--pi-hook" in extension and "dfs-stop/1" in extension
+    run(repo, [cli, "check", "--mode", "ci", "--only", "map-status"])
+    receipt_md = run(repo, [cli, "receipt", "--markdown"])
+    assert "scope" in receipt_md.lower() or "tree" in receipt_md.lower()
+    run(repo, [cli, "inspect", "--events"])
+    state = repo / ".git" / "dfs-state.json"
+    if state.exists():
+        state.unlink()
+    filtered = run(repo, [cli, "run", "test_quick.py", "--filter", "test_quick"])
+    assert "targeted" in filtered.lower()
+    assert not state.exists(), "--filter targeted run must not write a Stop receipt"
 
 
 def verify_noninteractive_child_stdin(repo, cli):

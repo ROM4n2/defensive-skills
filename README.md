@@ -1,6 +1,6 @@
 <div align="center">
 
-# Defensive Skills (DFS v4.1)
+# Defensive Skills (DFS)
 
 **面向 AI 编码代理的 9 个正交 Markdown 技能 · 语义决策 + 隐形机械门禁**
 
@@ -17,7 +17,7 @@
 > [!NOTE]
 > v4.1 起技能只负责**语义层**：意图路由、问题拆解、根因推理、安全边界与不可逆操作确认。
 > 测试回执、受保护路径、Diff 预算、跳测标记与泄漏扫描全部交给
-> [**`defensive-cli`**](https://github.com/ROM4n2/defensive-cli)（`dfs-cli` v4.2+）的 Git / Stop 钩子在后台完成——
+> [**`defensive-cli`**](https://github.com/ROM4n2/defensive-cli)（Go 单二进制 `dfs-cli` v5.0+）的 Git / Stop 钩子在后台完成——
 > 技能里不再有账本状态机、文件白名单，也没有需要背诵的退出码表。
 
 ---
@@ -34,7 +34,7 @@ flowchart TD
     Auto --> Lazy["按需懒加载<br/>references/ &amp; templates/"]
     Slash --> Lazy
 
-    Lazy --> Runtime["dfs-cli 隐形门禁<br/>run · check --mode stop|pre-commit|ci · handoff · install"]
+    Lazy --> Runtime["dfs-cli 隐形门禁<br/>run · check · handoff · receipt · install · inspect"]
 ```
 
 ---
@@ -45,7 +45,7 @@ flowchart TD
 |---|---|---|
 | **技能（本仓库）** | 意图路由、问题拆解、根因推理、安全边界、不可逆操作人工确认 | 维护运行态、声明文件白名单、记忆退出码分支 |
 | **独立验收（CI / Verifier）** | 针对候选提交执行仓库明确的验收标准，报告实际测试的 SHA 与结果 | 用 Builder 的快速回执代替验收，或自行授权合并 |
-| **`dfs-cli`** | `dfs-cli run` 树哈希回执、`dfs-cli check` 三层渐进门禁、`dfs-cli handoff`、`dfs-cli install` | 语义判断、架构取舍、代码审查结论 |
+| **`dfs-cli`** | `dfs-cli run`（含 `--filter` / `--fresh` / `--acceptance`）树哈希回执、`dfs-cli check` 渐进门禁、`dfs-cli receipt`、`dfs-cli inspect`、`dfs-cli handoff`、`dfs-cli install` | 语义判断、架构取舍、代码审查结论 |
 
 **代理侧日常规则**：开发时用 `dfs-cli run <target>` 快速反馈；有改动的回合结束前运行无目标的 `dfs-cli run`，更新 Stop 门禁使用的树哈希回执。定向测试通过不保证写入该回执。红了就修，不要跳过测试，也不要改配置绕过门禁；达到当前宿主的重试上限时报告未通过。
 
@@ -75,13 +75,15 @@ python install.py --target ~/.agents/skills          # Codex / OpenCode / Pi / �
 
 ### 安装门禁（可选但推荐）
 
-```bash
-pip install "git+https://github.com/ROM4n2/defensive-cli"
+从 [defensive-cli Releases](https://github.com/ROM4n2/defensive-cli/releases/latest) 下载对应平台 Go 单二进制并校验 `SHA256SUMS` 后放入 `PATH`（或用 Go 安装）：
 
-dfs-cli install --dry-run          # 预览：overlay pre-commit 钩子 + 链式串联原有钩子
+```bash
+go install github.com/ROM4n2/defensive-cli/cmd/dfs-cli@latest
+
+dfs-cli install --dry-run          # 预览：overlay pre-commit 钩子 + 转发原有钩子
 # 按宿主选择一条：
 dfs-cli install --agent claude     # Claude Code Stop 钩子
-dfs-cli install --agent pi         # Pi 项目扩展（dfs-cli v4.3.0+）
+dfs-cli install --agent pi         # Pi 项目扩展（dfs-cli v5.0+，dfs-stop/1 四态）
 ```
 
 Pi 在确认信任该项目的扩展后，重新加载扩展或重启会话。技能与门禁分别安装；详见 [Pi 接入与结果判定](dfs-repo/references/bootstrap.md#pi-stop-integration)。

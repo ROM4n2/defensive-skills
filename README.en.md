@@ -1,6 +1,6 @@
 <div align="center">
 
-# Defensive Skills (DFS v4.1)
+# Defensive Skills (DFS)
 
 **9 Orthogonal Markdown Skills for AI Coding Agents · Semantic Decisions + Invisible Mechanical Gates**
 
@@ -17,7 +17,7 @@
 > [!NOTE]
 > Since v4.1 the skills own the **semantic layer** only: intent routing, problem decomposition, root-cause reasoning, security boundaries, and irreversible-operation confirmation.
 > Test receipts, protected paths, diff budgets, skip markers, and leak scanning all belong to
-> [**`defensive-cli`**](https://github.com/ROM4n2/defensive-cli) (`dfs-cli` v4.2+), enforced by its Git and Stop hooks —
+> [**`defensive-cli`**](https://github.com/ROM4n2/defensive-cli) (Go single binary `dfs-cli` v5.0+), enforced by its Git and Stop hooks —
 > there is no state machine to maintain, no file whitelist to declare, and no exit-code table to memorise.
 
 ---
@@ -34,7 +34,7 @@ flowchart TD
     Auto --> Lazy["Lazy-Loaded Assets<br/>references/ &amp; templates/"]
     Slash --> Lazy
 
-    Lazy --> Runtime["dfs-cli Invisible Gate<br/>run · check --mode stop|pre-commit|ci · handoff · install"]
+    Lazy --> Runtime["dfs-cli Invisible Gate<br/>run · check · handoff · receipt · install · inspect"]
 ```
 
 ---
@@ -45,7 +45,7 @@ flowchart TD
 |---|---|---|
 | **Skills (this repo)** | Intent routing, decomposition, root-cause reasoning, security boundaries, irreversible-operation confirmation | Runtime state, file whitelists, exit-code branch tables |
 | **Independent acceptance (CI / Verifier)** | Execute repository acceptance criteria against a candidate, reporting the tested SHA and result | Promote the Builder’s quick receipt or authorize a merge |
-| **`dfs-cli`** | `dfs-cli run` tree-hash receipt, `dfs-cli check` three progressive layers, `dfs-cli handoff`, `dfs-cli install` | Semantic judgement, architecture trade-offs, review verdicts |
+| **`dfs-cli`** | `dfs-cli run` (`--filter` / `--fresh` / `--acceptance`) tree-hash receipt, `dfs-cli check` progressive gates, `dfs-cli receipt`, `dfs-cli inspect`, `dfs-cli handoff`, `dfs-cli install` | Semantic judgement, architecture trade-offs, review verdicts |
 
 **Daily rule**: use `dfs-cli run <target>` for fast feedback, then run bare `dfs-cli run` before ending a turn with changes to refresh Stop's tree-hash receipt. A passing targeted run does not guarantee that receipt. Fix failures, never skip tests or change the gate to force a pass, and report failure once the host's retry limit is reached.
 
@@ -75,13 +75,15 @@ python install.py --target ~/.agents/skills          # Codex / OpenCode / Pi / g
 
 ### Install the gates (optional, recommended)
 
-```bash
-pip install "git+https://github.com/ROM4n2/defensive-cli"
+Download the platform Go binary from [defensive-cli Releases](https://github.com/ROM4n2/defensive-cli/releases/latest), verify `SHA256SUMS`, and place it on `PATH` (or install with Go):
 
-dfs-cli install --dry-run          # preview: overlay pre-commit hook chaining your existing hooks
+```bash
+go install github.com/ROM4n2/defensive-cli/cmd/dfs-cli@latest
+
+dfs-cli install --dry-run          # preview: overlay pre-commit hook forwarding your existing hooks
 # Choose the command for your host:
 dfs-cli install --agent claude     # Claude Code Stop hook
-dfs-cli install --agent pi         # Pi project extension (dfs-cli v4.3.0+)
+dfs-cli install --agent pi         # Pi project extension (dfs-cli v5.0+, dfs-stop/1)
 ```
 
 After trusting the project extension, reload extensions or restart the Pi session. Skills and gates are installed separately; see [Pi setup and verdicts](dfs-repo/references/bootstrap.md#pi-stop-integration).
