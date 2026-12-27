@@ -50,6 +50,9 @@ A float can mean **ratio** (`1.27` = 1.27x baseline), **share** (`0.0..1.0`), or
 ### D. Presence-Only Assertions Are Never Proof of Correctness
 `assertGreater(file_size, 4000)`, `startswith(b"%PDF")`, `assertIn("key", payload)`, and `assertEqual(len(items), 12)` are smoke checks only. Pair every presence check with a **provenance assertion** against the Single Source of Truth (SSOT), and verify every gate with a **realistic negative fixture** that fails with a quoted `[FAIL]` line.
 
+### E. Cross-Variant Regression Matrix
+When adding or fixing a shared policy, classifier, redactor, or gate rule governing multiple engines, transports, or output modes (e.g., Go/pytest/Node, TTY vs non-TTY), include at least one regression fixture per active governed variant — not only the single variant that triggered the bug.
+
 ---
 
 ## 4. Tiered, Change-Aware Test Runners (For Slow Suites)

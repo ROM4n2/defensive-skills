@@ -53,9 +53,10 @@ Execute a locked contract (Inline Contract or a Track L milestone spec) in a **w
 
 ## CLI Surface You Actually Need
 
-- **Verify**: `dfs-cli run <target>` (repo-relative test file/dir/package) is targeted feedback; exit `0` does not guarantee a Stop receipt. A successful bare `dfs-cli run` records the current tree's quick receipt (repository fast command or diff-derived tests), not necessarily a full suite. Neither is independent acceptance.
-- **Non-interactive runner (v4.3.2)**: Configured child commands for `dfs-cli run` and `dfs-cli run --acceptance` receive EOF on stdin, even if the caller pipes data. Pass deterministic fixtures via files or arguments. If the check requires interactive input, report it as failed/blocked; do not count EOF as success, bypass the gate, or treat a quick run as acceptance.
-- **Gate**: `dfs-cli check --mode stop|pre-commit|ci` — normally invoked by the Stop hook and Git hooks, not by hand. Exit codes are binary (`0` allow / `1` block); every block prints `[BLOCK]` + `[NEXT]`.
+- **Verify**: `dfs-cli run <target>` and `dfs-cli run [target] --filter <pattern>` (cross-language single-test filter) provide targeted feedback without updating the Stop receipt (failing same-tree runs still invalidate stale receipts; native zero-test runs block). A successful bare `dfs-cli run` records the current tree's receipt under the repository's configured strategy (full suite, `fast_command`, `scopes`, Go/Node/Python `impact`, `cache`, or `resume`); use `dfs-cli run --fresh` to bypass selection/cache. Neither is independent acceptance.
+- **Inspect & receipts**: `dfs-cli receipt [--markdown]` prints read-only receipt scope, provenance (`executed`/`reused`), and terminal `CLI notices`; `dfs-cli inspect --events` reads bounded local friction events (works even when `.dfs.toml` fails to parse).
+- **Non-interactive runner**: Configured child commands for `dfs-cli run` and `dfs-cli run --acceptance` receive EOF on stdin, even if the caller pipes data. Pass deterministic fixtures via files or arguments. If the check requires interactive input, report it as failed/blocked; do not count EOF as success, bypass the gate, or treat a quick run as acceptance.
+- **Gate**: `dfs-cli check --mode stop|pre-commit|ci|pre-push` — normally invoked by hooks/CI, not by hand. Exit codes are binary (`0` allow / `1` block); every block prints `[BLOCK]` + `[NEXT]`.
 - **Never**: hand-edit `.dfs.toml`, hooks, or CI config to turn a gate green; never `--no-verify` a commit.
 
 ---

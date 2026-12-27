@@ -13,7 +13,7 @@ Load this reference when `dfs-repo` is turning a recurring defect class into a d
 ### Step 1: Preconditions
 1. Name the failure shape in **one sentence** citing concrete incidents.
 2. Choose enforcement layer deliberately: pre-commit for fast single-digit-second author feedback; CI for authoritative unbypassable backstop.
-3. Wire it into the existing gate surface instead of inventing a parallel one: `dfs-cli check --only hygiene|structure` for repo-wide rules, or a repo-local script invoked from the same hook/CI entrypoint.
+3. Wire it into the existing gate surface instead of inventing a parallel one: `dfs-cli check --mode ci --only hygiene|structure` for repo-wide rules, or a repo-local script invoked from the same hook/CI entrypoint.
 
 ### Step 2: Binary Exit Contract & Prescriptive Output (MUST)
 - `0` = clean pass | `1` = violation found **or** the gate could not run (bad config, missing dir, `0` scanned targets, environment error).

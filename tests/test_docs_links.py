@@ -17,6 +17,36 @@ DOCS = [p for p in (
 ) if p.exists()]
 
 LINK = re.compile(r"\]\(([^)\s]+)\)")
+HEADING = re.compile(r"^#{1,6}\s+(.*)$", re.M)
+SKILL_DOCS = sorted(REPO.glob("dfs-*/**/*.md"))
+
+
+def slugify(heading: str) -> str:
+    heading = re.sub(r"`([^`]*)`", r"\1", heading)
+    heading = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", heading)
+    heading = heading.strip().lower()
+    heading = re.sub(r"[^\w\s-]", "", heading)
+    return re.sub(r"\s+", "-", heading)
+
+
+def _resolve_skill_link(doc: pathlib.Path, target: str) -> tuple[pathlib.Path, str] | None:
+    if target.startswith(("http://", "https://", "mailto:")):
+        return None
+    if target.startswith("#"):
+        return doc, target[1:]
+    parts = target.split("#", 1)
+    path_part = parts[0]
+    anchor = parts[1] if len(parts) > 1 else ""
+    if not path_part or path_part.startswith("{") or path_part == "target":
+        return None
+    return (doc.parent / path_part).resolve(), anchor
+
+
+def _missing_anchor(dest: pathlib.Path, anchor: str) -> bool:
+    if not anchor or not dest.is_file():
+        return False
+    slugs = {slugify(h) for h in HEADING.findall(dest.read_text(encoding="utf-8"))}
+    return anchor not in slugs
 
 
 def links(path: pathlib.Path) -> list[tuple[str, pathlib.Path]]:
@@ -109,6 +139,33 @@ class ShippedDocsResolveTest(unittest.TestCase):
             with self.subTest(target=target):
                 self.assertTrue(flagged(target), f"a link to {target!r} would no longer be caught")
         self.assertFalse(flagged("README.md"), "a shipped file must not be flagged")
+
+    def test_05_skill_links_and_anchors_resolve(self):
+        self.assertGreaterEqual(len(SKILL_DOCS), 30, f"expected >= 30 skill docs, found {len(SKILL_DOCS)}")
+        broken = []
+        for doc in SKILL_DOCS:
+            for target, _ in links(doc):
+                resolved = _resolve_skill_link(doc, target)
+                if resolved is None:
+                    continue
+                dest, anchor = resolved
+                if not dest.exists():
+                    broken.append(f"{doc.relative_to(REPO)} -> {target}")
+                elif _missing_anchor(dest, anchor):
+                    broken.append(f"{doc.relative_to(REPO)} -> {target} (missing anchor #{anchor})")
+        self.assertEqual(broken, [], f"broken skill links/anchors: {broken}")
+
+    def test_06_no_stale_cli_flags_in_skills(self):
+        bare_only = re.compile(r"dfs-cli\s+check\s+--only\b")
+        hits = []
+        for doc in SKILL_DOCS:
+            rel = doc.relative_to(REPO).as_posix()
+            for lineno, line in enumerate(doc.read_text(encoding="utf-8").splitlines(), 1):
+                if "--max-stale-commits" in line:
+                    hits.append(f"{rel}:{lineno}: removed flag --max-stale-commits")
+                if bare_only.search(line):
+                    hits.append(f"{rel}:{lineno}: dfs-cli check --only requires --mode ci|pre-commit")
+        self.assertEqual(hits, [], f"stale dfs-cli flags found: {hits}")
 
 
 if __name__ == "__main__":

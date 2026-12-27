@@ -26,10 +26,18 @@ jobs:
         run: python -m pip install --upgrade pip pytest
       - name: Run pytest suite
         run: python -m pytest tests/ -q
-      - name: Install released dfs-cli v4.3.2
-        run: python -m pip install "git+https://github.com/ROM4n2/defensive-cli@711ae571481eb0bd6f828e2b69560cb46466178e"
+      - name: Install Go dfs-cli v5.2.1 (SHA256 verified)
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/dfs-bin"
+          curl -fsSL "https://github.com/ROM4n2/defensive-cli/releases/download/v5.2.1/dfs-cli-linux-amd64" -o "$RUNNER_TEMP/dfs-bin/dfs-cli"
+          echo "455bb45710d353e0f94e2f00ae9536b0805dc9ea0c0dec0729d14de8aee981c1  $RUNNER_TEMP/dfs-bin/dfs-cli" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/dfs-bin/dfs-cli"
+          echo "$RUNNER_TEMP/dfs-bin" >> "$GITHUB_PATH"
       - name: Repository gate
-        run: dfs-cli check --mode ci
+        run: |
+          dfs-cli --version
+          dfs-cli check --mode ci
       - name: Installer dry-run
         run: python install.py --target /tmp/dfs-install --mode copy --dry-run
 
@@ -41,19 +49,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        profile: [stable, acceptance, pi, current]
-        include:
-          # v4.2.3 release; the second pin includes #6 and reports the same version string.
-          - profile: stable
-            cli_ref: 08c7bc34af2210a26ca4db3bdf725f83692187eb
-          - profile: acceptance
-            cli_ref: 03b2ef9fa104567cca5fb7126e3ed987b15f4218
-          # v4.3.0 release, including the Pi extension.
-          - profile: pi
-            cli_ref: e76e3ee985475827cb9e20699ba260885bf2118a
-          # v4.3.2 release, including EOF behavior on child stdin.
-          - profile: current
-            cli_ref: 711ae571481eb0bd6f828e2b69560cb46466178e
+        profile: [stable, go-v5]
     env:
       DFS_ACCEPTANCE_PROFILE: ${{ matrix.profile }}
     steps:
@@ -61,7 +57,32 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install pinned CLI and tests
-        run: python -m pip install pytest "git+https://github.com/ROM4n2/defensive-cli@${{ matrix.cli_ref }}"
+      - name: Install pytest
+        run: python -m pip install pytest
+      - name: Install legacy Python dfs-cli (stable fallback)
+        if: matrix.profile == 'stable'
+        run: python -m pip install "git+https://github.com/ROM4n2/defensive-cli@08c7bc34af2210a26ca4db3bdf725f83692187eb"
+      - name: Install Go dfs-cli v5.2.1 (Linux, SHA256 verified)
+        if: matrix.profile == 'go-v5' && runner.os == 'Linux'
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/dfs-bin"
+          curl -fsSL "https://github.com/ROM4n2/defensive-cli/releases/download/v5.2.1/dfs-cli-linux-amd64" -o "$RUNNER_TEMP/dfs-bin/dfs-cli"
+          echo "455bb45710d353e0f94e2f00ae9536b0805dc9ea0c0dec0729d14de8aee981c1  $RUNNER_TEMP/dfs-bin/dfs-cli" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/dfs-bin/dfs-cli"
+          echo "$RUNNER_TEMP/dfs-bin" >> "$GITHUB_PATH"
+      - name: Install Go dfs-cli v5.2.1 (Windows, SHA256 verified)
+        if: matrix.profile == 'go-v5' && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "dfs-bin"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $exe = Join-Path $dir "dfs-cli.exe"
+          Invoke-WebRequest -Uri "https://github.com/ROM4n2/defensive-cli/releases/download/v5.2.1/dfs-cli-windows-amd64.exe" -OutFile $exe
+          $hash = (Get-FileHash -Algorithm SHA256 -Path $exe).Hash.ToLowerInvariant()
+          if ($hash -ne "f04a2c7e7a127674ae3ccada4140029dbfd6b26119fe53ef552321a3073eb79e") {
+            throw "SHA256 mismatch: $hash"
+          }
+          Add-Content -Path $env:GITHUB_PATH -Value $dir
       - name: Exercise acceptance evidence contract
         run: python -m pytest tests/acceptance_cli_contract.py -q

@@ -33,7 +33,7 @@ Scan the session for points where the user redirected approach, constraints, or 
 ### Phase 2: Ground-Truth Git & Receipt Reconciliation
 Capture physical repository state (read-only):
 1. `git branch --show-current`, `git rev-parse HEAD` (`head_sha`), `git status --short`, and `git diff --stat`.
-2. Local evidence: reconcile the current tree with the most recent receipt in `<git-dir>/dfs-state.json` (`git rev-parse --git-dir`); record its scope, command, exit, and tree. For independent acceptance, separately record the exact tested commit, command, result, verifier/CI identity and log link. A local acceptance receipt alone does not prove independence.
+2. Local evidence: run read-only `dfs-cli receipt` (or `dfs-cli receipt --markdown` for shareable summaries) to inspect scope, freshness, baseline tree, provenance (`executed`/`reused`), and terminal `CLI notices`; fall back to `<git-dir>/dfs-state.json` (`git rev-parse --git-dir`) only if needed. For independent acceptance, separately record the exact tested commit, command, result, verifier/CI identity and log link. A local acceptance receipt alone does not prove independence.
 3. **Reconcile explicitly**: flag every dirty file that no longer matches the plan's declared scope, any protected-path edit (`.github/workflows/**`, `.dfs.toml`, hooks, lockfiles), and any dirty tree that was never verified. If the worktree changed after the last receipt, either run `dfs-cli run` now or record the state as `unverified`.
 
 ### Phase 3: Atomic Rotation & `.dfs/handoff.md` Write

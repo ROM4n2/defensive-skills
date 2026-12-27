@@ -1,6 +1,6 @@
 # Track L Milestone Spec Schema (`templates/plan-schema.md`)
 
-Use this lean schema **only for Track L** (`> 5` files, cross-layer, or schema/gate work). Track S/M uses an Inline Contract in chat. Never embed copy-pasted subagent prompt scaffolds or micro-task checklists, and never pre-declare a file whitelist — Git reports scope, `.dfs.toml` guards the blast radius.
+Use this lean schema **only for Track L** (interdependent milestones needing sequencing, independently verifiable rollout, or durable coordination — sized by risk and coordination, not file count). Track S/M uses an Inline Contract in chat. Never embed copy-pasted subagent prompt scaffolds or micro-task checklists, and never pre-declare a file whitelist — Git reports scope, `.dfs.toml` guards the blast radius.
 
 ```markdown
 # [Feature Name] Milestone Spec

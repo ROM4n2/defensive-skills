@@ -16,20 +16,10 @@ from __future__ import annotations
 import argparse
 import os
 import pathlib
-import re
 import shutil
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parent
-SCRIPT_REF = re.compile(r"scripts/([A-Za-z0-9_.\-]+\.(?:py|ps1|sh))")
-
-
-def shipped_script_names() -> set[str]:
-    names = {p.name for p in (REPO / "scripts").glob("*")}
-    for d in REPO.glob("dfs*"):
-        if (d / "scripts").is_dir():
-            names |= {p.name for p in (d / "scripts").glob("*")}
-    return names
 
 
 def tiers_from_tree() -> dict[str, str]:
@@ -88,7 +78,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     missing = [n for n in wanted if not (REPO / n / "SKILL.md").is_file()]
     if missing:
-        print(f"[ERR] README lists skills with no SKILL.md on disk: {missing}", file=sys.stderr)
+        print(f"[ERR] skill directories missing SKILL.md on disk: {missing}", file=sys.stderr)
         return 2
 
     print(f"DFS install -> {target}  ({len(wanted)} skills, tier={args.tier}, mode={args.mode}"

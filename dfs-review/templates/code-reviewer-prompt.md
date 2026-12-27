@@ -21,7 +21,7 @@ Zero opening compliments. Lead with the worst blocker, or issue `CLEAN PASS` wit
 
 # [PRIORITY] Semantic Red Cards (6–10 — Always Audit)
 6. Dead-green / vacuous / presence-only test:
-   - Passes even if core logic breaks, iterates an empty fixture (`len(items) == 0`), copies production logic instead of importing it, uses loose source slices that match comments, or relies on presence-only checks (`assert size > 4000`, `startswith("%PDF")`) without SSOT provenance.
+   - Passes even if core logic breaks, iterates an empty fixture (`len(items) == 0`), copies production logic instead of importing it, uses loose source slices that match comments, relies on presence-only checks (`assert size > 4000`, `startswith("%PDF")`) without SSOT provenance, or fixes a shared policy/classifier/redactor on only one engine/output mode while leaving other active governed variants untested.
 7. Error-classification width:
    - Permanent config/programming error caught and mapped to retryable status (`503`/`429`/retry) while caller reads only code and drops root cause.
 8. Cancelled-context teardown:

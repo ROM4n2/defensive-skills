@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate frontmatter schema across the 9 DFS v4.1 skills — stdlib only."""
+"""Validate frontmatter schema and authoring invariants across the 9 DFS skills — stdlib only."""
 
 import pathlib
 import re
@@ -8,6 +8,7 @@ import unittest
 REPO = pathlib.Path(__file__).resolve().parents[1]
 SKILLS = sorted(p.name for p in REPO.glob("dfs-*") if p.is_dir())
 TOP_KEY = re.compile(r"(?m)^([a-zA-Z][\w-]*):")
+CJK = re.compile(r"[\u4e00-\u9fff]")
 
 
 def frontmatter(skill: str) -> str:
@@ -50,6 +51,29 @@ class HarnessFieldMappingTest(unittest.TestCase):
             m = re.search(r"^name:\s*(.+)$", head, re.M)
             self.assertIsNotNone(m, f"{skill}/SKILL.md missing name")
             self.assertEqual(m.group(1).strip().strip("\"'"), skill)
+
+    def test_03_skill_md_line_budget(self):
+        over = []
+        for skill in SKILLS:
+            lines = (REPO / skill / "SKILL.md").read_text(encoding="utf-8").splitlines()
+            if len(lines) > 120:
+                over.append((skill, len(lines)))
+        self.assertEqual(over, [], f"SKILL.md exceeds 120-line budget: {over}")
+
+    def test_04_skill_files_lf_and_no_cjk(self):
+        crlf, cjk = [], []
+        for skill in SKILLS:
+            for path in sorted((REPO / skill).rglob("*")):
+                if not path.is_file():
+                    continue
+                raw = path.read_bytes()
+                rel = path.relative_to(REPO).as_posix()
+                if b"\r" in raw:
+                    crlf.append(rel)
+                if path.suffix == ".md" and CJK.search(raw.decode("utf-8")):
+                    cjk.append(rel)
+        self.assertEqual(crlf, [], f"CRLF line endings in skill files: {crlf}")
+        self.assertEqual(cjk, [], f"CJK characters in English skill docs: {cjk}")
 
 
 if __name__ == "__main__":

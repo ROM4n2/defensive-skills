@@ -12,14 +12,14 @@ Task: *"Make `dfs-cli run` reject a green run that executed zero test cases."*
 ### Inline Contract: M1 (empty-run rejection) [Mode: AFK]
 - **Branch**: `feat/dfs-cli-empty-run` | **Anchor**: `AGENTS.md`
 - **Interfaces**:
-  - Consumes: `load_test_template(workdir)` (`src/dfs_cli/config.py:44`), `_git_dirty_files(workdir)` (`src/dfs_cli/run.py:188`)
-  - Produces: `cmd_run(args) -> int` (`0` verified, `1` block)
+  - Consumes: `loadConfig(root)` (`internal/config/config.go:44`), `worktreeDirtyEntries(root)` (`internal/git/git.go:188`)
+  - Produces: `Run(opts Options) Result` (`ExitCode`: `0` verified, `1` block)
 - **Test List**:
-  1. Template executes 0 cases -> exit `1` with `[BLOCK] empty test run`
-  2. Template executes N > 0 cases -> exit `0` and writes `<git-dir>/dfs-state.json`
+  1. Native runner executes 0 cases -> exit `1` with `[BLOCK] empty test run`
+  2. Native runner executes N > 0 cases -> exit `0` and writes `<git-dir>/dfs-state.json`
   3. Target containing `;` or starting with `-` -> exit `1` before spawning a subprocess
-- **Verify (`dfs-cli run <target>`)**: `tests/test_run_empty.py`
-- **Blast Radius**: `src/dfs_cli/run.py`, `tests/test_run_empty.py`
+- **Verify (`dfs-cli run <target>`)**: `./internal/run` (then bare `dfs-cli run` at turn end for the Stop receipt)
+- **Blast Radius**: `internal/run/run.go`, `internal/run/run_test.go`
 ```
 
 Notice: zero micro-task prompt scaffolds, zero multi-step checkboxes, zero standalone markdown plan files, and zero pre-declared whitelist — the two touched files are visible in `git status`.

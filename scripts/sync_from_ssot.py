@@ -154,7 +154,10 @@ def run_gates(target: Path, cli_repo: Path | None) -> None:
     if cli_repo is not None:
         eval_script = cli_repo / "evals" / "run_eval.py"
         if not eval_script.is_file():
-            raise SystemExit(f"[FAIL] L1 eval script not found: {eval_script}")
+            raise SystemExit(
+                f"[FAIL] L1 eval script not found: {eval_script} "
+                "(evaluation suites moved out of Go dfs-cli into dfs-eval)"
+            )
         _run_cmd(
             [sys.executable, str(eval_script), "--level", "l1", "--skills-dir", str(target)],
             target,
