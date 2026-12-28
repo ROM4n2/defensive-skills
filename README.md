@@ -76,6 +76,16 @@ python install.py --target ~/.agents/skills          # Codex / OpenCode / Pi / �
 # 不支持 disable-model-invocation 的客户端依赖各自精简后的 description 避免日常误触发。
 ```
 
+**安装完整性。** 请先从可信来源检出已审查的版本或发布标签。安装与 `--dry-run`
+均在写入目标前校验全部 9 个技能、完整文件清单和 SHA-256（包括未选入 core 的技能），
+发现未知/缺失/被修改的文件、额外目录或链接（含 Windows junction）即拒绝。
+`--force` 不绕过校验；安装器不会自动重建清单或执行技能所附脚本。
+清单只证明本地文件与所选版本一致，不能认证攻击者同时控制的代码与清单。
+`copy` 安装使用已校验的文件内容；`link` 指向可变的工作树，只保证安装时校验，
+重视隔离时优先 copy。请勿把不可信仓库交给安装器，也不要为绕过错误而刷新清单。
+维护者审查技能改动后运行 `python skill_integrity.py --refresh`，将清单与改动一起提交；
+SSOT 同步会生成清单，CI 自检能发现陈旧清单。
+
 ### 安装门禁（可选但推荐）
 
 从 [defensive-cli Releases](https://github.com/ROM4n2/defensive-cli/releases/latest) 下载对应平台 Go 单二进制并校验 `SHA256SUMS` 后放入 `PATH`（或用 Go 安装）：

@@ -84,5 +84,8 @@ jobs:
             throw "SHA256 mismatch: $hash"
           }
           Add-Content -Path $env:GITHUB_PATH -Value $dir
+      - name: Verify installer on Windows
+        if: matrix.os == 'windows-latest' && matrix.profile == 'go-v5'
+        run: python -m pytest tests/test_install.py tests/test_install_integrity.py -q
       - name: Exercise acceptance evidence contract
         run: python -m pytest tests/acceptance_cli_contract.py -q

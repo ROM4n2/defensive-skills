@@ -8,7 +8,7 @@ import subprocess
 import unittest
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-SHIPPED = ["dfs-*", "scripts", "tests", "install.py"]
+SHIPPED = ["dfs-*", "scripts", "tests", "install.py", "skill_integrity.py", "skill-manifest.json"]
 EXPECTED_SKILLS = (
     "dfs-debug", "dfs-exec", "dfs-handoff", "dfs-interview",
     "dfs-plan", "dfs-repo", "dfs-review", "dfs-ship", "dfs-spec",
