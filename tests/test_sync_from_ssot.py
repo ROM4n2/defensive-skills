@@ -5,10 +5,12 @@ from __future__ import annotations
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from sync_from_ssot import EXPECTED_SKILLS, normalize_lf, sync_skills
+from sync_from_ssot import EXPECTED_SKILLS, main, normalize_lf, sync_skills
+from skill_integrity import MANIFEST, verified_payload
 
 
 def _populate_ssot(ssot: Path, crlf: bool = False) -> None:
@@ -67,6 +69,21 @@ class SyncFromSsotTest(unittest.TestCase):
             sync_skills(ssot, target, dry_run=False)
             data = (target / "dfs-spec" / "SKILL.md").read_bytes()
             self.assertNotIn(b"\r", data)
+
+    def test_sync_entrypoint_refreshes_manifest_only_for_real_sync(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ssot, target = root / "ssot", root / "target"
+            _populate_ssot(ssot, crlf=True)
+            target.mkdir()
+            args = ["--ssot", str(ssot), "--target", str(target)]
+            with patch("sync_from_ssot.run_gates") as gate:
+                self.assertEqual(main([*args, "--dry-run"]), 0)
+                self.assertFalse((target / MANIFEST).exists())
+                gate.assert_not_called()
+                self.assertEqual(main(args), 0)
+                gate.assert_called_once()
+            self.assertEqual(len(verified_payload(target)), len(EXPECTED_SKILLS))
 
     def test_leak_rejection_blocks_sync(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Install the Defensive Skills into a harness skills directory.
 
-Prerequisite tiers are derived from the skill tree itself, so README remains a reader guide rather
-than a machine manifest. `tests/test_readme_skill_table.py` independently applies the same rule.
+The exact skill pack and every bundled file must match the release manifest before installation.
 
     python install.py --target ~/.codex/skills
     python install.py --target ~/.claude/skills --tier A
@@ -19,25 +18,17 @@ import pathlib
 import shutil
 import sys
 
+from skill_integrity import EXPECTED_SKILLS, verified_payload
+
 REPO = pathlib.Path(__file__).resolve().parent
-
-
-def tiers_from_tree() -> dict[str, str]:
-    tiers = {
-        d.name: "A"
-        for d in sorted(p for p in REPO.glob("dfs*") if p.is_dir())
-    }
-    if len(tiers) < 9:
-        print(f"[ERR] found only {len(tiers)} skills on disk — refusing to install a partial set", file=sys.stderr)
-        raise SystemExit(2)
-    return tiers
 
 
 def default_mode() -> str:
     return "copy" if os.name == "nt" else "link"
 
 
-def install_one(src: pathlib.Path, dest: pathlib.Path, mode: str, force: bool, dry_run: bool) -> str:
+def install_one(src: pathlib.Path, dest: pathlib.Path, mode: str, force: bool, dry_run: bool,
+                payload: dict[str, bytes]) -> str:
     if dest.exists() or dest.is_symlink():
         if not force:
             return f"SKIP (exists, and no --force): {dest}"
@@ -52,7 +43,12 @@ def install_one(src: pathlib.Path, dest: pathlib.Path, mode: str, force: bool, d
         except OSError as exc:  # Windows without developer mode, for instance
             print(f"  [WARN] symlink failed ({exc}); falling back to copy")
             mode = "copy"
-    shutil.copytree(src, dest)
+    dest.mkdir()
+    for name, data in payload.items():
+        if name.startswith(src.name + "/"):
+            out = dest / name.split("/", 1)[1]
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(data)
     return f"COPY {dest}"
 
 
@@ -68,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
-    tiers = tiers_from_tree()
+    tiers = dict.fromkeys(EXPECTED_SKILLS, "A")
     wanted = sorted(
         n for n, t in tiers.items()
         if (args.tier == "all" or t == args.tier)
@@ -82,10 +78,21 @@ def main(argv: list[str] | None = None) -> int:
     if not target.parent.exists():
         print(f"[ERR] parent of --target does not exist: {target.parent}", file=sys.stderr)
         return 2
-    missing = [n for n in wanted if not (REPO / n / "SKILL.md").is_file()]
-    if missing:
-        print(f"[ERR] skill directories missing SKILL.md on disk: {missing}", file=sys.stderr)
+    # Never install into the source root or a bundled skill, even with --force.
+    resolved_target = target.resolve()
+    if resolved_target == REPO or any(
+        resolved_target.is_relative_to(REPO / skill) for skill in EXPECTED_SKILLS
+    ):
+        print("[ERR] Installation target overlaps the source skill tree", file=sys.stderr)
         return 2
+    try:
+        payload = verified_payload(REPO)
+    except (ValueError, OSError) as exc:
+        print(f"[ERR] Skill integrity verification failed: {exc}", file=sys.stderr)
+        return 2
+    print(f"[OK] Verified {len(payload)} bundled skill files")
+    if args.mode == "link":
+        print("[WARN] Link mode points to the mutable checkout; verification is install-time only.")
 
     print(f"DFS install -> {target}  ({len(wanted)} skills, pack={args.pack}, tier={args.tier}, mode={args.mode}"
           f"{', dry-run' if args.dry_run else ''})")
@@ -94,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
         target.mkdir(parents=True, exist_ok=True)
     refused = 0
     for name in wanted:
-        line = install_one(REPO / name, target / name, args.mode, args.force, args.dry_run)
+        line = install_one(REPO / name, target / name, args.mode, args.force, args.dry_run, payload)
         refused += line.startswith("SKIP")
         print(f"  {line}")
     print("-" * 68)

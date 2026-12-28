@@ -9,17 +9,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-EXPECTED_SKILLS: tuple[str, ...] = (
-    "dfs-spec",
-    "dfs-plan",
-    "dfs-exec",
-    "dfs-debug",
-    "dfs-review",
-    "dfs-repo",
-    "dfs-ship",
-    "dfs-handoff",
-    "dfs-interview",
-)
+# Keep the pack definition shared with the installer and manifest tooling.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from skill_integrity import EXPECTED_SKILLS, write_manifest
 
 IGNORED_NAMES = frozenset({"__pycache__", ".pytest_cache", ".mypy_cache", ".DS_Store"})
 
@@ -226,6 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         print("[DRY-RUN] Skipped disk writes and git operations.")
         return 0
+    write_manifest(target)
     cli_repo = args.cli_repo.resolve() if args.cli_repo else None
     run_gates(target, cli_repo)
     run_git_release(target, args.branch, args.message, args.tag, args.push, args.release_notes)

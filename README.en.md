@@ -76,6 +76,19 @@ python install.py --target ~/.agents/skills          # Codex / OpenCode / Pi / g
 # clients without disable-model-invocation rely on their explicit descriptions to avoid accidental auto-triggers.
 ```
 
+**Installation integrity.** Start from a reviewed checkout or a release tag obtained
+from a trusted source. Before any destination write (including `--dry-run` and `--pack core`),
+the installer checks all nine skill roots, the complete file inventory and SHA-256 hashes.
+Unknown, missing or changed files, unexpected directories and source links (including Windows
+junctions) are rejected. `--force` cannot bypass verification. Installation never regenerates the
+manifest or executes bundled skill scripts. The manifest checks consistency, not authenticity:
+it cannot establish trust if the source and manifest are both compromised.
+Copy mode installs the verified bytes; link mode points to a mutable checkout and is verified
+only at installation time. Prefer copy for isolation. Do not run untrusted checkout code or
+refresh the manifest to bypass a verification failure. Maintainers may run
+`python skill_integrity.py --refresh` after reviewing intentional skill changes and commit the
+manifest together with them. SSOT sync regenerates it; CI detects stale manifests.
+
 ### Install the gates (optional, recommended)
 
 Download the platform Go binary from [defensive-cli Releases](https://github.com/ROM4n2/defensive-cli/releases/latest), verify `SHA256SUMS`, and place it on `PATH` (or install with Go):
