@@ -1,84 +1,13 @@
-# Research Mode: Evidence-Graded External Retrieval (`references/research.md`)
+# Protocol and SDK decisions
 
-Load this reference when `dfs-spec` needs to survey external libraries, APIs, protocols, benchmarks, or technical trade-offs before locking a design or ADR.
+Follow one representative request from the caller to the next boundary. Identify the component that owns state and the behavior that cannot be lost. Inspect the dependency lock, imports and actual call sites. Check maintained upstream SDKs even when none is installed.
 
----
-
-## 1. Anti-Fabrication Invariant (MUST)
-
-> Every technical claim MUST carry a verifiable source tier (`A`/`B`/`C`), a resolvable locator (URL, `file:line`, or RFC citation), and a version or access-date pin — otherwise mark it explicitly `UNVERIFIED` and state the blocker. Never fill retrieval gaps with plausible-sounding memory.
-
-### Compile-Time Instincts
-- **Anti-Fabrication**: A claim without a locator is `UNVERIFIED`, not a finding.
-- **Local-First**: Inspect the repository and pinned lockfiles before spending external requests.
-- **Version-Pin**: Any claim about a moving library, spec, or runtime MUST carry a version or date pin, or be dropped.
-
----
-
-## 2. The 5-Phase Evidence-Graded Loop
-
-`Phase 0: Frame Question` -> `Phase 1: Repo & Context7 First` -> `Phase 2: External Retrieval` -> `Phase 3: Grade Evidence` -> `Phase 4: Synthesize Brief`
-
-### Phase 0: Frame Question & Execution Mode
-1. Restate the question as **one falsifiable sentence** and state what counts as an answer.
-2. Confirm scope with the human if source boundaries matter (single vendor vs comparative, pinned version vs latest).
-3. Tag execution mode: `[HITL]` (scope ambiguity or paywalled/blocked source needs human input) or `[AFK]` (bounded unattended retrieval).
-
-### Phase 1: Repo-Local & Primary Docs First
-1. Check local repository files (`go.mod`, `package.json`, `pyproject.toml`, `docs/adr/`, existing code) to pin exact installed versions and spot existing conventions.
-2. Query `context7` when available (else official version-matched docs) before general web retrieval.
-3. Stop as soon as local code + primary docs fully answer the question.
-
-### Phase 2: External Retrieval (`fetch` / Web Search)
-Reach outside only for unanswered gaps. Prioritize sources strictly in order:
-1. **Primary artifacts**: official docs, upstream source code, language specs, RFCs, release notes.
-2. **Authoritative secondary**: maintainer write-ups, accepted design proposals, official issue trackers.
-3. **Community material**: forums, blog posts, third-party tutorials.
-
-Record the exact URL and version or access date for every retrieved claim.
-
-### Phase 3: Grade Every Claim
-
-| Tier | Source Class | Mandatory Proof |
+| User goal | Evidence worth obtaining | Product responsibility to check |
 |---|---|---|
-| `A` | Primary artifact (official doc, source code, RFC) | Direct quote or code excerpt + locator + version/date pin |
-| `B` | Authoritative secondary (maintainer post, release note) | Named author/org + locator + version/date pin |
-| `C` | Community material (blog, forum, Q&A) | Locator + explicit warning that it is unverified by vendor |
-| `UNVERIFIED` | Not retrieved / blocked | Blocker description; never presented as established fact |
+| Drive an agent through ACP | Compare the existing adapter and negotiated capabilities with the supported SDK version. Trace a permission request followed by cancellation. | Which actions need approval, which messages survive and how the session resumes. |
+| Call a model deployment | Check the provider's official SDK and the target endpoint, API version, authentication and deployment mapping. | Credential boundaries, routing and model selection. |
+| Consume streamed tool calls | Check whether the supported client already decodes the wire format and exposes the events the product needs. | Combine fragments by call identity and decide what to display on interruption. |
 
-When two sources conflict, report **both** with their tiers and locators — never silently pick one.
+For example, a missing SSE parser in a service is expected when the client already emits typed events. Inspect the client API and a relevant fixture before proposing a decoder. If the client loses a required event, check supported extension points before replacing the transport.
 
-### Phase 4: Synthesize Research Brief
-Deliver the concise brief below in chat (or save under `docs/specs/` if accompanying an Architectural spec).
-
----
-
-## 3. Compact Research Brief Schema
-
-```markdown
-# Research Brief: {Title}
-
-## 1. Question & Scope
-- **Question**: {One falsifiable sentence}
-- **In Scope / Out of Scope**: {Included vs excluded boundaries}
-- **Version / Date Pin**: {Library/runtime version or YYYY-MM-DD}
-
-## 2. Direct Answer
-{1-3 sentence conclusion. If unanswerable from available evidence, state plainly.}
-
-## 3. Claims & Evidence
-| # | Claim | Tier | Locator | Version / Date |
-|---|---|---|---|---|
-| 1 | {Claim} | A / B / C | {URL or file:line} | {Pin} |
-| 2 | {Claim} | UNVERIFIED | {Blocker description} | — |
-
-## 4. Conflicts & Gaps
-- **Conflicts**: {Source A vs Source B — both reported}
-- **Gaps**: {What could not be retrieved and why}
-
-## 5. Architectural Implication
-- {Concrete impact on the spec, ADR, or downstream `dfs-plan` contract}
-
-## 6. Retrieval Summary
-- Calls made: {repo/context7 N | external M} | Claims: A={a} B={b} C={c} UNVERIFIED={u}
-```
+Prefer a versioned API reference, source, examples or release notes for capability claims. Use community reports to locate failure cases. Distinguish a documented guarantee from a local observation. If a decisive claim remains unresolved, propose the smallest safe probe and say how each result changes the choice. Do not install a dependency or call a paid service just to fill a comparison table.

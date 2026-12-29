@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """A shipped asset must actually be tracked — a green local run is not evidence."""
 
+import json
 import pathlib
 import re
 import shutil
@@ -8,10 +9,9 @@ import subprocess
 import unittest
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-SHIPPED = ["dfs-*", "scripts", "tests", "install.py", "skill_integrity.py", "skill-manifest.json"]
+SHIPPED = ["dfs-*", "tests", "install.py", "skill_integrity.py", "skill-manifest.json"]
 EXPECTED_SKILLS = (
-    "dfs-debug", "dfs-exec", "dfs-handoff", "dfs-interview",
-    "dfs-plan", "dfs-repo", "dfs-review", "dfs-ship", "dfs-spec",
+    "dfs-debug", "dfs-exec", "dfs-handoff", "dfs-repo", "dfs-review", "dfs-ship", "dfs-spec",
 )
 BUILD_ARTIFACT = re.compile(
     r"(?:^|/)(?:__pycache__|\.mypy_cache|\.pytest_cache|\.ruff_cache"
@@ -35,11 +35,12 @@ def paths(output: str) -> list[str]:
 
 @unittest.skipUnless(git_usable(), "requires git and a work tree — nothing to check otherwise")
 class ShippedAssetsTrackedTest(unittest.TestCase):
-    def test_00_the_scan_is_not_vacuous(self):
-        tracked = paths(git("ls-files", "--", *SHIPPED).stdout)
-        self.assertGreater(len(tracked), 40, f"the shipped pathspec matched only {len(tracked)} tracked file(s)")
-        skills = [p for p in tracked if p.startswith("dfs-")]
-        self.assertGreaterEqual(len(skills), 30, f"only {len(skills)} tracked skill file(s)")
+    def test_00_manifest_exactly_describes_tracked_skills(self):
+        tracked = set(paths(git("ls-files", "--", *SHIPPED).stdout))
+        self.assertLessEqual({"install.py", "skill_integrity.py", "skill-manifest.json",
+                              "tests/test_install.py", "tests/test_install_integrity.py"}, tracked)
+        manifest = json.loads((REPO / "skill-manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual({p for p in tracked if p.startswith("dfs-")}, set(manifest["files"]))
 
     def test_01_no_shipped_path_is_git_ignored(self):
         ignored = [
@@ -52,10 +53,10 @@ class ShippedAssetsTrackedTest(unittest.TestCase):
         untracked = paths(git("ls-files", "--others", "--exclude-standard", "--", *SHIPPED).stdout)
         self.assertEqual(untracked, [], f"shipped file(s) exist on disk but are not tracked: {untracked}")
 
-    def test_03_all_9_v4_skills_are_tracked(self):
+    def test_03_all_skill_entrypoints_are_tracked(self):
         tracked = set(paths(git("ls-files", "--", *SHIPPED).stdout))
         missing = [f"{name}/SKILL.md" for name in EXPECTED_SKILLS if f"{name}/SKILL.md" not in tracked]
-        self.assertEqual(missing, [], f"untracked v4 skill(s): {missing}")
+        self.assertEqual(missing, [], f"untracked skill(s): {missing}")
 
 
 if __name__ == "__main__":

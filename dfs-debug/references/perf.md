@@ -1,80 +1,11 @@
-# Performance Profiling, Race Detection & SQL Query Plans (`references/perf.md`)
+# Measure the same work
 
-Load this reference when `dfs-debug` is investigating latency spikes, throughput bottlenecks, memory leaks, data races, or slow database queries.
+Choose the user-visible cost first. For a slow command, isolate time spent discovering work, starting processes, running checks and waiting on locks. Record a baseline before changing code.
 
----
+Use the same workload, revision of the test data, toolchain, configuration and measurement boundary. Separate cold starts from warm runs. Alternate comparable samples when drift or jitter could explain the difference. Show the spread when it matters.
 
-## 1. Physical Measurement Invariant (MUST)
+- **CLI**. Separate invocations, child processes, selected scope and cache reuse. Compare actual checks and outputs. Skipping necessary work can look faster. Measure unchanged, invalidated and unknown-input cases when optimizing selection.
+- **Database**. Compare plan estimates with row counts and timing under realistic selectivity. Inspect scans, sorts and lock waits. Execution-based plans can run the query, including writes. Use an isolated fixture for those.
+- **Concurrency**. Separate CPU profiles from blocking traces. Instrumentation can change scheduling, so validate user-visible latency without it.
 
-> Never claim a performance improvement without physical before-and-after benchmark numbers measured from the **identical command and host environment**. Speculative optimizations without profiling receipts are prohibited. Zero data races (`-race` / TSan) are permitted.
-
-There is no bundled benchmark runner: use the language's own tooling below and quote its raw output.
-
----
-
-## 2. Multi-Language Profiling Matrix
-
-### Go Profiling Protocol (MUST)
-- **Multi-run baseline**: `go test -bench=. -benchmem -count=5 ./...` (compare with `benchstat`)
-- **Race detection**: `go test -race ./...` (exit `0`, zero warnings)
-- **Heap escape analysis**: `go build -gcflags="-m -m" ./... 2>&1 | grep "escapes to heap"`
-- **CPU & memory profiles**:
-  ```bash
-  go test -bench=BenchmarkTarget -cpuprofile=cpu.pprof -memprofile=mem.pprof
-  go tool pprof -top cpu.pprof
-  ```
-- **Done when**: `go test -race` exits `0` and before/after `ns/op` + `allocs/op` deltas are recorded.
-
-### Python Profiling Protocol
-- **Micro-benchmark**: `pytest --benchmark-only --benchmark-autosave`
-- **CPU hot-spot trace**: `python -m cProfile -s cumtime script.py | head -n 25`
-- **Memory leak snapshot**: `tracemalloc` top-10 allocation diff across repeated iterations.
-- **Done when**: Hot-spot functions identified with cumulative CPU or allocation receipts and identical before/after timings recorded.
-
-### C++ Profiling Protocol
-- **Google Benchmark**: `cmake --build build --target run_benchmarks && ./build/benchmarks`
-- **Sanitizers**: `g++ -fsanitize=address,undefined -g ...` (or `-fsanitize=thread` for races)
-- **Valgrind**: Verify `0 errors from 0 contexts` for memory leak checks.
-- **Done when**: ASan/UBSan/TSan/Valgrind exits cleanly with 0 errors and before/after throughput numbers are recorded.
-
-### Node / TypeScript & Rust Profiling
-- **Node / TS**: `node --cpu-prof script.js` / `vitest bench` (or `node --inspect` heap snapshot).
-- **Rust**: `cargo bench` / `cargo test --release` (pair with `miri` or `RUSTFLAGS=-Zsanitizer=thread` where applicable).
-
-### SQL Query Plan Protocol (MySQL / PostgreSQL / SQLite)
-- **Execution plan**: `EXPLAIN ANALYZE SELECT ...` (MySQL/Postgres) or `EXPLAIN QUERY PLAN SELECT ...` (SQLite); `EXPLAIN FORMAT=TREE SELECT ...` for MySQL trees.
-- **Index rules**:
-  - Access type MUST be `ref`, `eq_ref`, `range`, or `SEARCH ... USING INDEX` — zero `ALL` / `SCAN` full-table scans on tables `> 10k` rows.
-  - Prefer covering indexes (`Using index` / `USING COVERING INDEX`) on hot read paths.
-- **Done when**: Before/after query plans are captured confirming elimination of full-table scans and measured latency reduction.
-
----
-
-## 3. Performance Optimization Report Schema (For Substantial Optimizations)
-
-For small localized speedups, a 2–3 line before/after receipt from identical commands suffices. Use the full table below for substantial optimizations; single-run claims are invalid (run `-count=5` / `benchstat` or equivalent repeated samples):
-
-```markdown
-# Performance Optimization Report: [Component Name]
-
-> **Runtime**: [Go / Python / C++ / SQL]
-> **Host Environment**: [OS, CPU, Cores, Memory]
-> **Baseline Commit**: `[commit_sha]`
-
-## 1. Core Metrics Delta
-| Metric | Before | After | Delta / Speedup | Verification |
-|---|---|---|---|---|
-| **Latency (p50 / avg)** | 480 ns/op | 62 ns/op | 7.74x faster | `-count=5` / `benchstat` |
-| **Latency (p99)** | 1,420 ns/op | 185 ns/op | 7.67x faster | Verified |
-| **Throughput / QPS** | 24,000 ops/s | 178,000 ops/s | +641% | Verified |
-| **Memory Allocations** | 38 allocs/op | 0 allocs/op | Zero heap alloc | `-benchmem` |
-| **Data Race Status** | Clean | Clean | Pass | `-race` exit 0 |
-
-## 2. Bottleneck Root Cause & Mechanism
-- **Bottleneck**: [e.g. Heap escape via interface boxing / global mutex contention / missing composite index]
-- **Remediation**: [e.g. Preallocated buffer / sharded lock / covering index]
-
-## 3. Regression Guard
-- Benchmark registered at: `tests/bench_<component>_test.*`
-- Threshold / invariant: [e.g. Latency < 250 ns/op; 0 allocs/op; `EXPLAIN` uses index]
-```
+Report the before and after values, relevant conditions and any change in correctness or resource use. If the gain is within noise, say so.

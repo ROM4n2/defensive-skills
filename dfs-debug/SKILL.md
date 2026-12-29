@@ -1,72 +1,28 @@
 ---
 name: dfs-debug
-description: "Fix bugs, failing tests, stack traces, hangs, races, perf regressions, or incidents. Repro-before-fix, surgical patch, regression test, and `dfs-cli run` verification."
+description: "Diagnose a failure, intermittent bug, incident or performance regression when the cause or proof is unclear. Skip known local fixes with decisive coverage and questions about intended behavior."
 license: MIT
 metadata:
   version: 5.1.0
   platforms: linux, macos, windows
-  hermes:
-    tags: [debugging, root-cause, reproduction, performance, profiling, race-detection, incident-response]
-    related_skills: [dfs-exec, dfs-review, dfs-repo]
-    mcp_tools: [chrome-devtools, context7]
 ---
 
-# DFS-DEBUG: Root-Cause Debugging, Performance Profiling & Incident Triage
+# Diagnose the failure
 
-Resolve bugs, stack traces, failing tests, data races, latency/SQL regressions, and production outages with physical evidence and zero guesswork.
+Establish the expected behavior from a contract or reliable prior result. If the real question is which behavior to choose, settle that distinction first. For diagnosis-only requests, stop with the cause, evidence or next discriminating probe.
 
-**Fast entry for a known localized bug:** use this skill directly, without a separate `dfs-plan` or `dfs-exec` pass. Note the failure, one affected behavior surface, and the focused check. Reproduce with the existing check or a regression test as applicable, verify the surgical fix with that same check, then run bare `dfs-cli run` for Stop evidence. A companion test or a mechanical edit across several files does not itself make the fix cross-surface. If the expected behavior itself is unresolved, use `dfs-spec`; if the outcome is clear but the fix touches a public contract, permissions, persistent data, gates, or multiple behavior surfaces, lock the contract with `dfs-plan` before production edits. See [the routing table](../dfs-plan/SKILL.md#choose-the-entry-by-risk-and-scope). Apply the cold-review routing in [dfs-review](../dfs-review/SKILL.md) and keep exact-candidate independent acceptance at the merge boundary.
+## Find the first wrong observation
 
-## [MUST] Inline Iron Laws (Non-Negotiable — Apply Even Before Loading Mode Refs)
+An existing failing test, CI trace or captured incident can be the reproduction. Check its revision, inputs and actual failure. Repeat only to recover missing information, establish a baseline or compare a fix.
 
-1. **Repro Before Fix**: For unit-testable (Contract Repro) and deep/systematic (Deep Repro) bugs, **NO production code edits** until a failing test (directly in `tests/` for Contract Repro, or an isolated repro script for Deep Repro when the test harness cannot express it) exhibits the exact reported error and non-zero exit code.
-2. **Perf Baseline Before Optimization**: Never claim a performance improvement without identical-environment before-and-after benchmark numbers from the language's own tooling (`-count=5` + `benchstat`, `pytest-benchmark`, sanitizers). Profile hot paths first; zero data races (`-race` / TSan) permitted ([references/perf.md](references/perf.md)).
-3. **Incident Containment First**: In an active P0/P1 production outage, **STOP forensic debugging** and mitigate immediately (rollback, feature flag, shed load). Build timelines, 5-Whys, and blameless postmortems ONLY after service metrics recover ([references/incident.md](references/incident.md)).
-4. **No Bundled Refactoring**: Apply a surgical fix touching only the lines identified by the root cause. NEVER swallow errors (`except: pass`, `_ = err`), weaken assertions, or bundle unrelated cleanups. Promote every Deep Repro script into a permanent regression test; codify recurring defect patterns into automated gates via `dfs-repo`.
-5. **Runtime Probes & Eval-Wipeout Falsification**: Inspect live state directly with OS/runtime diagnostics (processes, ports, memory, containers), `chrome-devtools` when available (else browser devtools — console errors, failed network requests, DOM/layout), and `context7` when available (else official docs). On 0% evaluation/benchmark wipeouts despite exit `0`, falsify the measurement harness first (`Corpus Hygiene -> Observation Channel -> Metric Validity`) with zero-cost probes before modifying model or retrieval code.
+Trace the input to the first point where observed state diverges from the contract. Pick a probe that separates competing causes. If a cancelled response reappears after reload, compare the stored record with the live view. A stale view and a second write require different fixes.
 
----
+- For timing bugs, force the suspect ordering with a barrier or recorded events. Check terminal state, repeated delivery and recovery. Avoid drawing a conclusion from one lucky run.
+- For a slowdown, compare equal work with [performance measurements](references/perf.md).
+- For an active outage, prioritize [containment and recovery](references/incident.md) over reproducing it on live data.
 
-## Mode Routing & Debugging Triage
+## Prove the fix
 
-Classify the failure immediately before touching code:
+If authorized, fix the cause and verify the original symptom under comparable conditions. Reuse existing coverage. When coverage is missing, prefer a failing regression first. A useful regression can distinguish the broken behavior even if written after the fix.
 
-| Signal / Mode | Nature | Protocol & Reference |
-|---|---|---|
-| **Trivial Fix** | Syntax error, typo, missing import, obvious config/path mismatch | Surgical inline fix + run existing tests/linter until `dfs-cli run` is green (no `scratch/repro.*` clutter). |
-| **Contract Repro (Default for unit-testable bugs)** | Expressible in the repo's existing test suite (boundary inputs, pipes, timeouts, CLI flags, validation, wrong wiring) | Write the failing test **directly in `tests/`** -> observe RED -> surgical fix -> GREEN (do **NOT** create throwaway `/tmp/repro` or `scratch/repro.*` scripts first). |
-| **Deep Repro** | Failures that cannot be expressed in the test harness (multi-process crash, live outage, external DB, elusive race/leak) | Mandatory 4-Step Protocol below + [templates/repro-scaffold.md](templates/repro-scaffold.md). |
-| **Performance / Race / SQL** | Latency spike, allocations, CPU hot spots, data races, slow queries | Load [references/perf.md](references/perf.md) (profiling matrix + query plans). |
-| **Production Incident** | Live P0/P1 outage, elevated 5xx, SLO burn, active degradation | Load [references/incident.md](references/incident.md) (Containment-First + blameless postmortem). |
-
----
-
-## The 4-Step Root-Cause Protocol (Contract Repro / Deep Repro)
-
-`Step 1: Evidence & RED Repro` -> `Step 2: Root-Cause Grounding` -> `Step 3: Surgical Fix & Verify` -> `Step 4: Regression Lock & Prevention`
-
-1. **Step 1 — Evidence & Minimal Reproduction**: Capture full stack trace, error output, and environment state (using OS diagnostics or `chrome-devtools` when available for runtime/UI state). Prefer writing the failing test directly in `tests/` (Contract Repro) whenever the test harness can reproduce the bug; only build a standalone repro via [templates/repro-scaffold.md](templates/repro-scaffold.md) when the test harness cannot express it. Confirm terminal RED output matching the exact error.
-2. **Step 2 — Root-Cause Grounding & Observe-First**: Trace the physical call chain and invariants (`AGENTS.md` / repo tests); use `context7` when available (else official docs) to verify external library contracts, defaults, or version-specific traps before hypothesizing. For unreproducible intermittent OS/process hangs, inspect stdlib/upstream runtime source and run a minimal controlled probe; if still unreproduced, mark `UNVERIFIED` and ship minimal phase observability rather than speculative patches. Distinguish the symptom from the mechanism — a guard that hides the crash is not a root cause.
-3. **Step 3 — Surgical Fix & Green Verification**: Patch only the root cause. Use `dfs-cli run <test_target>` or `dfs-cli run [target] --filter <pattern>` for fast targeted RED->GREEN feedback (exit `0` never writes a Stop-gate receipt; failures still invalidate contradictory same-tree receipts, and zero-test runs block), and `dfs-cli inspect --events` to inspect local CLI friction events (works even when `.dfs.toml` fails to parse). Run **bare `dfs-cli run` (no target path)** before ending the turn to record the Stop-gate receipt (exit `0` with quoted pass counts). If the Stop gate blocks the turn, follow the printed `[BLOCK]` / `[NEXT]` lines; when it reaches its retry limit and tells you to stop, do not edit files again — stop and report.
-4. **Step 4 — Permanent Regression Lock & Recurring-Defect Prevention**: Promote any `scratch/repro.*` into permanent `tests/` and delete `scratch/`. If the root cause is a recurring defect class across the repository, invoke `dfs-repo` to codify it as a pre-commit or CI mechanical gate.
-
----
-
-## [ANTI] Common Rationalizations & Anti-Patterns
-
-| Rationalization | Real Hazard | Defensive Guard (MUST) |
-|---|---|---|
-| *"The stack trace is clear, so I'll edit production code without a repro."* | Coincidental healing leaves edge cases broken. | Verify RED repro (Step 1) before editing production source on Contract/Deep Repro bugs. |
-| *"I added `except Exception: continue` or a fallback default to stop the crash."* | Silent error swallowing turns crashes into data corruption. | Never swallow errors; fix the root cause or propagate typed errors. |
-| *"The code compiles and a nearby test passes, so I don't need to re-run the repro."* | Original failure path was never verified fixed. | Re-run the exact failing repro through `dfs-cli run` and confirm exit `0`. |
-| *"While fixing this bug, I'll also refactor the surrounding module."* | Conflated diff obscures root cause and risks new regressions. | Keep fixes strictly surgical; defer pure refactoring to `dfs-exec`. |
-| *"Let me inspect stack traces while production users are seeing 500s."* | Prolonged MTTR and SLO error-budget drain. | Containment first: rollback, disable flag, or shed load before forensics. |
-| *"This looks faster, so I'll skip before/after benchmarks."* | Speculative optimizations frequently regress latency or allocs. | Measure identical-env before/after numbers and pass `-race`. |
-
----
-
-## Checkable Completion Criterion
-
-- **Bug Fix**: Repro/test observed RED before fix (Contract/Deep Repro) and GREEN after a surgical fix; permanent regression test added; **bare `dfs-cli run` (no target path)** exited `0` with quoted pass counts to record the Stop-gate receipt; zero bundled refactoring.
-- **Performance / Race**: Identical-command before-and-after metrics recorded from the language profiler; zero data races (`-race` / TSan exit `0`); zero `ALL` full-table scans on SQL tables `> 10k` rows.
-- **Incident**: Service restored to healthy SLO via containment before forensic analysis; P0/P1 postmortem written to `docs/postmortems/YYYY-MM-DD-<incident>.md` with concrete preventative action items (codified via `dfs-repo` where recurring).
+Check adjacent failure paths when the cause crosses a boundary. For high-risk changes, preserve the candidate and evidence for independent acceptance. If reproduction remains unreliable, say what was observed and what the proposed fix still cannot establish.

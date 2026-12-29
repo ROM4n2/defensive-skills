@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Install Defensive Skills into a harness skills directory")
     ap.add_argument("--target", required=True, help="harness skills directory (created if absent)")
     ap.add_argument("--pack", default="all", choices=["all", "core"],
-                    help="all: all 9 skills, core: 8 engineering delivery skills (excludes dfs-interview)")
+                    help="all and core both install the seven engineering skills")
     ap.add_argument("--tier", default="all", choices=["all", "A", "B", "C"],
                     help="A: no prerequisites, B: needs a knowledge base, C: needs extra assets")
     ap.add_argument("--mode", default=default_mode(), choices=["link", "copy"])
@@ -64,13 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
-    tiers = dict.fromkeys(EXPECTED_SKILLS, "A")
-    wanted = sorted(
-        n for n, t in tiers.items()
-        if (args.tier == "all" or t == args.tier)
-        and (args.pack == "all" or n != "dfs-interview")
-    )
-    if not wanted:
+    if args.tier not in ("A", "all"):
         print(f"[ERR] no skills match tier {args.tier}", file=sys.stderr)
         return 2
 
@@ -94,13 +88,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.mode == "link":
         print("[WARN] Link mode points to the mutable checkout; verification is install-time only.")
 
-    print(f"DFS install -> {target}  ({len(wanted)} skills, pack={args.pack}, tier={args.tier}, mode={args.mode}"
+    for name in ("dfs-plan", "dfs-interview"):
+        old = target / name
+        if old.exists() or old.is_symlink():
+            print(f"[WARN] Retired entry left untouched: {old}. Check host discovery.", file=sys.stderr)
+
+    print(f"DFS install -> {target}  ({len(EXPECTED_SKILLS)} skills, pack={args.pack}, tier={args.tier}, mode={args.mode}"
           f"{', dry-run' if args.dry_run else ''})")
     print("-" * 68)
     if not args.dry_run:
         target.mkdir(parents=True, exist_ok=True)
     refused = 0
-    for name in wanted:
+    for name in EXPECTED_SKILLS:
         line = install_one(REPO / name, target / name, args.mode, args.force, args.dry_run, payload)
         refused += line.startswith("SKIP")
         print(f"  {line}")

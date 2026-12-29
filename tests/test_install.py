@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """`install.py` — tier-aware installation into a harness skills directory."""
 
-import importlib.util
+import json
 import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,16 +12,6 @@ import unittest
 REPO = pathlib.Path(__file__).resolve().parent.parent
 INSTALL = REPO / "install.py"
 TREE = sorted(p.name for p in REPO.glob("dfs-*") if p.is_dir())
-
-
-def readme_tiers() -> dict[str, str]:
-    """Independent tier measurement shared with the catalogue tests."""
-    spec = importlib.util.spec_from_file_location(
-        "_readme_table", REPO / "tests" / "test_readme_skill_table.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return {name: values["tier"] for name, values in module.skill_measurements().items()}
 
 
 def run_install(target: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
@@ -41,10 +30,10 @@ class InstallTest(unittest.TestCase):
         self._tmp.cleanup()
 
     def test_00_the_manifest_covers_the_tree(self):
-        tiers = readme_tiers()
-        self.assertEqual(len(TREE), 9)
-        self.assertEqual(set(tiers), set(TREE))
-        self.assertEqual(sorted(set(tiers.values())), ["A"])
+        manifest = json.loads((REPO / "skill-manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(TREE, ["dfs-debug", "dfs-exec", "dfs-handoff", "dfs-repo",
+                                "dfs-review", "dfs-ship", "dfs-spec"])
+        self.assertEqual({p.split("/")[0] for p in manifest["files"]}, set(TREE))
 
     def test_01_installs_every_skill_in_copy_mode(self):
         proc = run_install(self.target, "--mode", "copy")
@@ -54,11 +43,13 @@ class InstallTest(unittest.TestCase):
             self.assertTrue((self.target / name / "SKILL.md").is_file(), f"{name}/SKILL.md missing")
 
     def test_02_tier_filter_selects_tier_a_skills(self):
-        expected = sorted(n for n, lab in readme_tiers().items() if lab == "A")
         proc = run_install(self.target, "--tier", "A", "--mode", "copy")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertEqual(sorted(p.name for p in self.target.iterdir()), expected)
-        self.assertEqual(len(expected), 9)
+        self.assertEqual(sorted(p.name for p in self.target.iterdir()), TREE)
+        for tier in ("B", "C"):
+            dest = self.target.with_name(tier)
+            self.assertEqual(run_install(dest, "--tier", tier).returncode, 2)
+            self.assertFalse(dest.exists())
 
     def test_03_refuses_to_clobber_without_force(self):
         dest = self.target / "dfs-exec"
@@ -90,20 +81,40 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(run_install(self.target, "--tier", "Z").returncode, 2)
 
     def test_07_link_mode_creates_symlinks_where_the_os_allows(self):
-        if os.name == "nt":
-            self.skipTest("symlink semantics differ on Windows; covered by the copy-mode tests")
         proc = run_install(self.target, "--mode", "link")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        entry = self.target / "dfs-exec"
-        self.assertTrue(entry.is_symlink(), "link mode did not create a symlink")
-        self.assertTrue((entry / "SKILL.md").is_file())
+        self.assertEqual(sorted(p.name for p in self.target.iterdir()), TREE)
+        for name in TREE:
+            entry = self.target / name
+            if os.name == "nt" and not entry.is_symlink():
+                self.assertIn("symlink failed", proc.stdout)
+                self.assertIn(f"COPY {entry}", proc.stdout)
+            else:
+                self.assertTrue(entry.is_symlink(), name)
+                self.assertEqual(entry.resolve(), (REPO / name).resolve())
+            self.assertEqual((entry / "SKILL.md").read_bytes(), (REPO / name / "SKILL.md").read_bytes())
 
-    def test_08_pack_core_excludes_interview(self):
-        expected = [n for n in TREE if n != "dfs-interview"]
-        proc = run_install(self.target, "--pack", "core", "--mode", "copy")
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertEqual(sorted(p.name for p in self.target.iterdir()), expected)
-        self.assertEqual(len(expected), 8)
+    def test_08_both_pack_names_install_the_same_seven_skills(self):
+        for pack in ("core", "all"):
+            dest = self.target.with_name(pack)
+            proc = run_install(dest, "--pack", pack, "--mode", "copy")
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertEqual(sorted(p.name for p in dest.iterdir()), TREE)
+
+    def test_09_upgrading_warns_about_retired_entries_and_preserves_them(self):
+        retired = ("dfs-plan", "dfs-interview")
+        for name in retired:
+            entry = self.target / name / "SKILL.md"
+            entry.parent.mkdir(parents=True)
+            entry.write_bytes(b"user copy")
+        for args in (["--dry-run"], ["--force"]):
+            proc = run_install(self.target, "--mode", "copy", *args)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            for name in retired:
+                self.assertIn(name, proc.stderr)
+                self.assertEqual((self.target / name / "SKILL.md").read_bytes(), b"user copy")
+            expected = set(retired) if "--dry-run" in args else set(retired).union(TREE)
+            self.assertEqual({p.name for p in self.target.iterdir()}, expected)
 
 
 if __name__ == "__main__":

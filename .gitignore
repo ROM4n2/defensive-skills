@@ -37,8 +37,7 @@ implementation_plan.md
 # ============================================================
 #  Internal decision records — private tooling / host-specific
 #  facts (local skill trees, model maps, Kanban/vault pilots).
-#  The public mirror ships only the 9 DFS skills and sanitized
-#  docs; keep these on disk but never publish them.
+#  Keep private records on disk and out of the published pack.
 #  Anchored so a future `docs/adr/` inside a skill is unaffected.
 # ============================================================
 /docs/adr/
@@ -60,8 +59,7 @@ implementation_plan.md
 /.agent-context.md
 /.cursorrules
 /HANDOFF.md
-# Personal Trae global-config script (hardcoded local MCP/server set);
-# must NOT live under scripts/ — shipped paths allow no untracked files.
+# Personal Trae global-config script (hardcoded local MCP/server set).
 /setup-trae-global.ps1
 
 # ============================================================

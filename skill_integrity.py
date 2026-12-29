@@ -1,7 +1,7 @@
 """Validate the exact bundled skill payload against a trusted release manifest.
 
 Hashes detect drift relative to the manifest; they do not authenticate its source.
-The entire pack is checked before installation, including the unselected skills.
+The entire pack is checked before installation.
 """
 from __future__ import annotations
 
@@ -13,8 +13,7 @@ import stat
 from pathlib import Path, PurePosixPath
 
 EXPECTED_SKILLS = (
-    "dfs-debug", "dfs-exec", "dfs-handoff", "dfs-interview",
-    "dfs-plan", "dfs-repo", "dfs-review", "dfs-ship", "dfs-spec",
+    "dfs-debug", "dfs-exec", "dfs-handoff", "dfs-repo", "dfs-review", "dfs-ship", "dfs-spec",
 )
 MANIFEST = "skill-manifest.json"
 SCHEMA = 1

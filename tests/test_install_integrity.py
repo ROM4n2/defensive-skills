@@ -37,7 +37,8 @@ def rejected(source, target, *args):
     assert "[ERR]" in proc.stderr
 
 
-@pytest.mark.parametrize("variation", ["modified", "missing", "extra-file", "extra-dir", "extra-skill", "missing-skill"])
+@pytest.mark.parametrize("variation", ["modified", "missing", "extra-file", "extra-dir", "hidden-dir",
+                                      "extra-skill", "missing-skill"])
 def test_source_drift_rejected_before_destination_changes(source, tmp_path, variation):
     skill = source / "dfs-spec"
     asset = skill / "references" / "research.md"
@@ -50,6 +51,8 @@ def test_source_drift_rejected_before_destination_changes(source, tmp_path, vari
             (skill / "references" / "extra.txt").write_bytes(b"harmless")
         case "extra-dir":
             (skill / "unexpected").mkdir()
+        case "hidden-dir":
+            (skill / "references" / ".dfs-probe-artifact").mkdir()
         case "extra-skill":
             shutil.copytree(skill, source / "dfs-new")
         case "missing-skill":
@@ -83,11 +86,25 @@ def test_invalid_manifest_rejected(source, tmp_path, variation):
     assert not target.exists()
 
 
-def test_core_and_dry_run_do_not_bypass_integrity(source, tmp_path):
-    entry = source / "dfs-interview" / "SKILL.md"
+@pytest.mark.parametrize("mode", ["copy", "link"])
+def test_core_and_dry_run_do_not_bypass_integrity(source, tmp_path, mode):
+    entry = source / "dfs-review" / "SKILL.md"
     entry.write_bytes(entry.read_bytes() + b"\nchanged")
     target = tmp_path / "target"
-    rejected(source, target, "--pack", "core", "--dry-run")
+    rejected(source, target, "--mode", mode, "--pack", "core", "--dry-run")
+    assert not target.exists()
+
+
+@pytest.mark.parametrize("retired", ["dfs-plan", "dfs-interview"])
+def test_retired_skill_in_source_rejected_even_with_matching_hashes(source, tmp_path, retired):
+    manifest = source / "skill-manifest.json"
+    doc = json.loads(manifest.read_text(encoding="utf-8"))
+    shutil.copytree(source / "dfs-debug", source / retired)
+    doc["files"].update({name.replace("dfs-debug/", retired + "/", 1): value
+                         for name, value in doc["files"].items() if name.startswith("dfs-debug/")})
+    manifest.write_text(json.dumps(doc), encoding="utf-8")
+    target = tmp_path / "target"
+    rejected(source, target, "--force", "--mode", "link")
     assert not target.exists()
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate frontmatter schema and authoring invariants across the 9 DFS skills — stdlib only."""
+"""Validate frontmatter schema and authoring invariants across the DFS skills."""
 
 import pathlib
 import re
@@ -35,8 +35,9 @@ class HarnessFieldMappingTest(unittest.TestCase):
             if cls.per_skill else set()
         )
 
-    def test_00_exact_9_v4_skills(self):
-        self.assertEqual(len(self.per_skill), 9, f"expected 9 skills, got {sorted(self.per_skill)}")
+    def test_00_pack_frontmatter(self):
+        self.assertEqual(set(self.per_skill), {"dfs-debug", "dfs-exec", "dfs-handoff", "dfs-repo",
+                                               "dfs-review", "dfs-ship", "dfs-spec"})
         self.assertIn("name", self.portable)
         self.assertIn("description", self.portable)
 
@@ -51,6 +52,10 @@ class HarnessFieldMappingTest(unittest.TestCase):
             m = re.search(r"^name:\s*(.+)$", head, re.M)
             self.assertIsNotNone(m, f"{skill}/SKILL.md missing name")
             self.assertEqual(m.group(1).strip().strip("\"'"), skill)
+            related = re.search(r"(?m)^\s*related_skills: *\[([^\]]*)\]", head)
+            if related:
+                names = {s.strip() for s in related[1].split(",") if s.strip()}
+                self.assertLessEqual(names, set(SKILLS) - {skill}, skill)
 
     def test_03_skill_md_line_budget(self):
         over = []
@@ -78,9 +83,12 @@ class HarnessFieldMappingTest(unittest.TestCase):
     def test_05_l0_description_budget(self):
         total = 0
         for skill in SKILLS:
-            m = re.search(r'^description:\s*"?(.*?)"?\s*$', frontmatter(skill), re.M)
+            m = re.search(r"^description:[ \t]*(.*)$", frontmatter(skill), re.M)
             self.assertIsNotNone(m, f"{skill}/SKILL.md missing description")
-            total += len(skill) + len(m.group(1))
+            description = m.group(1).strip().strip("\"'").strip()
+            self.assertTrue(description, skill)
+            self.assertNotIn(description[0], ">|", skill)
+            total += len(skill) + len(description)
         self.assertLessEqual(total, 2800, f"L0 name+description budget exceeded: {total} chars > 2800")
 
 

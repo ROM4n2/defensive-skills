@@ -1,146 +1,64 @@
-<div align="center">
-
 # Defensive Skills (DFS)
 
-**9 Orthogonal Markdown Skills for AI Coding Agents · Semantic Decisions + Invisible Mechanical Gates**
+[简体中文](README.md) · **English**
 
-[![Version](https://img.shields.io/badge/version-v5.1.0-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases)
-![Skills](https://img.shields.io/badge/skills-9%20Orthogonal-teal?style=flat-square)
-![Context Budget](https://img.shields.io/badge/context%20budget-%3C%3D%20120%20Lines-6e40c9?style=flat-square)
-[![Runtime](https://img.shields.io/badge/runtime-defensive--cli-orange?style=flat-square)](https://github.com/ROM4n2/defensive-cli)
+[![Latest release](https://img.shields.io/badge/version-v5.1.0-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
-[简体中文](README.md) | **English**
+Seven on-demand engineering skills for coding agents. **Clear, low-risk work with an existing reliable check can proceed without loading a skill.** Host permissions and repository gates still apply.
 
-</div>
+This branch describes the seven-skill candidate. The badge links to the published release. Older host rules may still require skill loading or repeated checks. Installing the pack leaves those rules in place.
 
-> [!NOTE]
-> Since v4.1 the skills own the **semantic layer** only: intent routing, problem decomposition, root-cause reasoning, security boundaries, and irreversible-operation confirmation.
-> Test receipts, protected paths, diff budgets, skip markers, and leak scanning all belong to
-> [**`defensive-cli`**](https://github.com/ROM4n2/defensive-cli) (Go single binary `dfs-cli` v5.0+), enforced by its Git and Stop hooks —
-> there is no state machine to maintain, no file whitelist to declare, and no exit-code table to memorise.
+## When a skill helps
 
----
+- For wording changes across two files, check that no program consumes the text and inspect the diff.
+- If a test already reproduces a local defect, fix it and check the same behavior. Prefer a failing regression first for an uncovered bug. TDD is optional unless requested or required by the project.
+- For ACP integration, distinguish driving an agent from calling a model. Check existing adapters and available SDKs before deciding what product logic to implement.
+- A one-line authorization change can affect every user. Check allowed, denied and unauthorized paths and require independent acceptance of the candidate.
 
-## Architecture & Progressive Disclosure
+## Skill catalogue (7)
 
-```mermaid
-flowchart TD
-    L0["L0 Intent Routing (&lt; 1,500 tokens)<br/>Compound Precedence: debug -&gt; spec -&gt; plan -&gt; exec -&gt; review"]
+| Skill | Purpose |
+|---|---|
+| `dfs-spec` | Clarify goals, assess risk and decide which solutions to reuse. |
+| `dfs-exec` | Sequence implementation for a settled goal or execute an approved plan. A plan-only request stays read-only. |
+| `dfs-debug` | Diagnose failures, races and performance regressions with discriminating evidence. |
+| `dfs-review` | Review an existing change or claim read-only. Detect vacuous tests, false passes and acceptance gaps. |
+| `dfs-repo` | Maintain repositories, worktrees, hooks and gates on request. |
+| `dfs-ship` | Assess or perform dependency upgrades, migrations and releases. |
+| `dfs-handoff` | Save or resume work across sessions on request. |
 
-    L0 --> Auto["Auto-Routed (Core Engineering Loop)<br/>dfs-spec · dfs-plan · dfs-exec · dfs-debug · dfs-review"]
-    L0 --> Slash["Slash / Explicit (Governance &amp; Ops)<br/>dfs-repo · dfs-ship · dfs-handoff · dfs-interview"]
+Hosts can discover skills by name and description. Each entry links directly to its specialized resources. There is no prescribed sequence. The former `dfs-plan` splits design decisions into spec and implementation planning into exec. Existing plans remain usable. When a choice depends on upstream evidence, identify the observation that resolves it and continue unaffected work. See the [Fog of War example](dfs-exec/SKILL.md). The engineering pack no longer includes `dfs-interview`.
 
-    Auto --> Lazy["Lazy-Loaded Assets<br/>references/ &amp; templates/"]
-    Slash --> Lazy
+## Verification responsibilities
 
-    Lazy --> Runtime["dfs-cli Invisible Gate<br/>run · check · handoff · receipt · install · inspect"]
-```
+**Global and repository policies** govern permission and enforcement. **Skills** identify the behavior that needs evidence. The optional [defensive-cli](https://github.com/ROM4n2/defensive-cli) selects, executes, reuses or widens checks according to configuration. Skills work standalone. Installing them leaves hooks unchanged. See [host integration](dfs-repo/references/bootstrap.md).
 
----
+Reuse evidence that still covers the candidate and conditions. A targeted pass cannot issue a Stop receipt. Where required, the executor runs `dfs-cli run` when the final tree lacks a valid receipt. Unknown scope or a missing baseline may trigger full verification. Sensitive changes need [independent acceptance](dfs-review/references/acceptance.md) for the candidate. Local checks and read-only review have separate scopes.
 
-## Division of Labour
+## Install and upgrade
 
-| Layer | Owns | Never Owns |
-|---|---|---|
-| **Skills (this repo)** | Intent routing, decomposition, root-cause reasoning, security boundaries, irreversible-operation confirmation | Runtime state, file whitelists, exit-code branch tables |
-| **Independent acceptance (CI / Verifier)** | Execute repository acceptance criteria against a candidate, reporting the tested SHA and result | Promote the Builder’s quick receipt or authorize a merge |
-| **`dfs-cli`** | `dfs-cli run` (`--filter` / `--fresh` / `--acceptance`) tree-hash receipt, `dfs-cli check` progressive gates, `dfs-cli receipt`, `dfs-cli inspect`, `dfs-cli handoff`, `dfs-cli install` | Semantic judgement, architecture trade-offs, review verdicts |
-
-**Daily rule**: use `dfs-cli run <target>` for fast feedback, then run bare `dfs-cli run` before ending a turn with changes to refresh Stop's tree-hash receipt. A passing targeted run does not guarantee that receipt. Fix failures, never skip tests or change the gate to force a pass, and report failure once the host's retry limit is reached.
-
----
-
-Ordinary `dfs-cli run` is local feedback, not acceptance or permission to merge. Report semantic review and independent acceptance separately. Probe actual CLI help before using acceptance flags; use the repository’s existing acceptance command or trusted CI on older versions. See [acceptance evidence](dfs-review/references/acceptance.md).
-
-## Install & Verify
-
-Prerequisites: Git, Python 3.11+.
-
-### Install the skills
+Obtain and review the intended revision from a trusted source before running code. The installer needs Python 3.11+. Substitute your host's skills directory, for example `~/.claude/skills`. Its parent must exist.
 
 ```bash
 git clone https://github.com/ROM4n2/defensive-skills.git
 cd defensive-skills
-
-# Preview the install plan (no disk writes)
-python install.py --target ~/.claude/skills --dry-run
-
-# Install into a harness skills directory
-python install.py --target ~/.claude/skills          # Claude Code
-python install.py --target ~/.agents/skills          # Codex / OpenCode / Pi / generic agents
-
-# Options: --pack core|all (core installs 8 engineering skills without dfs-interview; default all = 9),
-#          --mode copy|link (copy on Windows, link on Unix), --force (replace existing dirs)
-# Explicit workflow skills (dfs-repo/dfs-ship/dfs-handoff/dfs-interview) are best invoked via /slash or direct request;
-# clients without disable-model-invocation rely on their explicit descriptions to avoid accidental auto-triggers.
+python skill_integrity.py
+python install.py --target ~/.agents/skills --mode copy --dry-run
+python install.py --target ~/.agents/skills --mode copy
 ```
 
-**Installation integrity.** Start from a reviewed checkout or a release tag obtained
-from a trusted source. Before any destination write (including `--dry-run` and `--pack core`),
-the installer checks all nine skill roots, the complete file inventory and SHA-256 hashes.
-Unknown, missing or changed files, unexpected directories and source links (including Windows
-junctions) are rejected. `--force` cannot bypass verification. Installation never regenerates the
-manifest or executes bundled skill scripts. The manifest checks consistency, not authenticity:
-it cannot establish trust if the source and manifest are both compromised.
-Copy mode installs the verified bytes; link mode points to a mutable checkout and is verified
-only at installation time. Prefer copy for isolation. Do not run untrusted checkout code or
-refresh the manifest to bypass a verification failure. Maintainers may run
-`python skill_integrity.py --refresh` after reviewing intentional skill changes and commit the
-manifest together with them. SSOT sync regenerates it; CI detects stale manifests.
+- Default installation, `--pack core`, `--pack all` and `--tier A` deliver the same seven skills. Windows defaults to copying verified bytes. Other platforms default to links into the mutable checkout, verified only during installation.
+- Existing entries are preserved by default. Review local changes before using `--force` to replace matching entries. Retired plan and interview directories receive a warning and remain untouched. Check actual host discovery after upgrading.
+- Distributors loading a clone directly should pin the reviewed revision and run `python skill_integrity.py` separately. Cloning does not invoke the installer. Maintain skill content in this repository.
 
-### Install the gates (optional, recommended)
+The [installer](install.py) checks every root, directory and file against the [SHA-256 manifest](skill-manifest.json) before writing. Missing, extra or modified files and source links including Windows junctions are rejected. Preview and forced replacement enforce the same checks. Hashes establish consistency only. Trust in the source must be established separately.
 
-Download the platform Go binary from [defensive-cli Releases](https://github.com/ROM4n2/defensive-cli/releases/latest), verify `SHA256SUMS`, and place it on `PATH` (or install with Go):
+## Maintenance
 
-```bash
-go install github.com/ROM4n2/defensive-cli/cmd/dfs-cli@latest
-
-dfs-cli install --dry-run          # preview: overlay pre-commit hook forwarding your existing hooks
-# Choose the command for your host:
-dfs-cli install --agent claude     # Claude Code Stop hook
-dfs-cli install --agent pi         # Pi project extension (dfs-cli v5.0+, dfs-stop/1)
-```
-
-After trusting the project extension, reload extensions or restart the Pi session. Skills and gates are installed separately; see [Pi setup and verdicts](dfs-repo/references/bootstrap.md#pi-stop-integration).
-
-### Run the repository self-check
+After reviewing intentional changes, run `python skill_integrity.py --refresh` and verify with `python skill_integrity.py`. Commit the manifest with the skills. Investigate unexplained drift before refreshing. The [repository tests](tests/) and installer preview run independently.
 
 ```bash
 python -m pytest tests/ -q
 dfs-cli check --mode ci
 ```
-
----
-
-## Skill catalogue (9)
-
-> [!IMPORTANT]
-> All 9 skills are standalone Tier-A skills with no hard external dependency. With `dfs-cli` installed the mechanical gates activate automatically; without it the skills still work standalone.
-
-| Skill | Purpose |
-|---|---|
-| `dfs-debug` | Root-cause diagnosis from physical evidence: reproducible failures, profiling, data races, slow SQL, and incident triage. |
-| `dfs-exec` | Implement a locked contract, contract-first TDD, or a pure refactor with a minimal diff and a verified end to every turn. |
-| `dfs-handoff` | Reconcile git state with the test receipt, atomically rotate `.dfs/handoff.md`, and emit a compact continuation card. |
-| `dfs-interview` | Strictly read-only 1v1 technical interview drills and Socratic system-design defence. |
-| `dfs-plan` | Read-only repo audit that locks interfaces, the test list, and one verification target per milestone before any edit. |
-| `dfs-repo` | Repository governance: overlay hook installation, codebase mapping, worktree pruning, and gate codification. |
-| `dfs-review` | Strictly read-only semantic diff review, physical claim verification, and test-authenticity audit. |
-| `dfs-ship` | Zero-downtime migrations (5-pattern DDL self-audit), dependency upgrade risk analysis, and semantic releases. |
-| `dfs-spec` | Problem framing/sharpening, requirements clarification, architecture trade-off stress-testing, external research, and ADRs. |
-
----
-
-## Repository Layout
-
-- [`install.py`](install.py): installs the 9 skills into any harness skills directory (`link` / `copy`).
-- [`scripts/sync_from_ssot.py`](scripts/sync_from_ssot.py): one-way sync from the upstream SSOT with LF normalisation, leak scan, and `dfs-cli check --mode ci`.
-- [`scripts/README.md`](scripts/README.md): script notes — no gate scripts are vendored in this repository.
-- [`tests/`](tests/): regression tests for README/tree consistency, documentation links, and the sync script.
-
----
-
-## License
-
-MIT — see [`LICENSE`](LICENSE).

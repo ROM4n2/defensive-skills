@@ -1,18 +1,17 @@
-# Acceptance Evidence at a PR or Handoff Boundary
+# Candidate and acceptance evidence
 
-| Evidence | What it establishes |
+Match the claimed result to the exact tested revision, verifier and criteria. For a dirty tree, HEAD alone does not identify the changes. For CI on a synthetic merge, record what was combined and what was tested. Never transfer a verdict to a new SHA.
+
+| Evidence | What to verify |
 |---|---|
-| **Quick check**: `dfs-cli run [target]` | A local command passed on one worktree. Record its actual scope, not "all checks passed". |
-| **Semantic review**: `dfs-review` against the candidate diff | Findings and a scoped verdict, not an executed acceptance result. |
-| **Independent acceptance**: repository CI or a separate Verifier | The repository's required checks passed on the exact tested candidate SHA. Merge authority still follows repository policy and explicit human approval when required. |
+| Local feedback | Which behavior ran, which inputs were reused and whether the current tree still matches. A targeted pass cannot supply a Stop receipt. |
+| Semantic review | Which diff and failure scenarios were examined. A reviewer reading a result did not independently execute it. |
+| Independent acceptance | Trusted CI or a separate verifier tested the intended candidate with the applicable checks. Inspect changes to the checks themselves. |
 
-## Run acceptance in the verifier's checkout
+Use an existing matching result when available. For permission changes require allowed, denied and unauthorized side effects to be covered. For persistence and concurrency look for interruption, replay or conflicting operations where relevant. If evidence is absent, report the gap.
 
-1. Use a clean, separate checkout of the intended candidate, not the Builder's worktree or copied receipt. Verify the exact SHA with `git rev-parse HEAD`; review any changes to acceptance commands, CI or fixtures against the base. Use the project's trusted execution environment.
-2. If the repository uses DFS acceptance, inspect `dfs-cli run --help` for `--acceptance` and `dfs-cli check --help` for `--require-acceptance` **before** using either flag. Check the repository's `[tests].acceptance_command` in `.dfs.toml`. Do not infer support from a version string.
-   - **Both options available and the command is configured**: run `dfs-cli run --acceptance` (no target), then `dfs-cli check --require-acceptance` as a standalone check in the same checkout. A nonzero result is a failed or blocked acceptance, never a reason to downgrade to a quick run.
-   - **Options unavailable, CLI absent, or no DFS command configured**: run the repository's existing, approved acceptance command or inspect trusted CI on the tested candidate. Do not invoke the unsupported flags or change configuration. If no acceptance command or matching CI evidence exists, report `unverified`. This path does not create a DFS acceptance receipt.
-   - **Non-interactive input**: The child command receives EOF on stdin for both quick runs and `--acceptance`, even if the caller pipes input. Put deterministic inputs in files or arguments referenced by the configured command. If required input is unavailable or interactive-only, mark the check failed/blocked; do not claim a receipt or downgrade to a quick pass.
-3. Record the tested commit SHA, exact command/job, exit/result, verifier or CI run, and log link. Use `dfs-cli receipt --markdown` for shareable local receipt summaries (still not independent acceptance). If CI tested a synthetic merge SHA, report that SHA and its relation to the PR; do not relabel it as the head SHA. If the candidate or criteria change, obtain new evidence. A locally valid acceptance receipt checks tree and command, not who ran it; independence comes from the actual verifier.
+## When separately authorized to verify
 
-For an existing dfs-flow run, consume its exact-SHA Verifier result instead of creating another dispatch loop. Report semantic review and acceptance separately even when both are green.
+Use a clean, independent checkout and the repository's trusted acceptance command. Check tool support and configuration before relying on DFS acceptance. Where supported and configured, `dfs-cli run --acceptance` runs the acceptance command and `dfs-cli check --require-acceptance` checks the receipt in that checkout. The child receives EOF on stdin. A failed or interrupted run stays unresolved. Older hosts can supply trusted CI or repository acceptance evidence.
+
+Identify the job or command, tested SHA, result and source. The receipt alone cannot establish who executed the checks or grant merge authority.

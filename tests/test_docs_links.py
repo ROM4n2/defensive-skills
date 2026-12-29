@@ -5,6 +5,7 @@ No git dependency on purpose — the ignore list is read straight from `.gitigno
 check also works from an unpacked tarball.
 """
 
+import json
 import pathlib
 import re
 import unittest
@@ -13,7 +14,6 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 DOCS = [p for p in (
     REPO / "README.md",
     REPO / "README.en.md",
-    REPO / "scripts" / "README.md",
 ) if p.exists()]
 
 LINK = re.compile(r"\]\(([^)\s]+)\)")
@@ -79,13 +79,10 @@ class ShippedDocsResolveTest(unittest.TestCase):
     def test_00_the_docs_were_actually_found(self):
         """A link gate that finds no links passes vacuously — refuse that.
 
-        The two flagship READMEs hand out the repo map and must carry links; the sub-READMEs
-        reference paths in inline code, so they are not held to a link count.
+        Both editions must include the repository map.
         """
-        self.assertEqual(len(DOCS), 3, f"expected the 3 shipped docs, found {[p.name for p in DOCS]}")
-        flagship = [d for d in DOCS if d.parent == REPO]
-        self.assertEqual(len(flagship), 2, "expected README.md and README.en.md at the repo root")
-        for doc in flagship:
+        self.assertEqual(len(DOCS), 2, "expected README.md and README.en.md at the repo root")
+        for doc in DOCS:
             self.assertGreaterEqual(
                 len(links(doc)), 4, f"{doc.name} carries the repo map but yielded {len(links(doc))} links"
             )
@@ -141,7 +138,16 @@ class ShippedDocsResolveTest(unittest.TestCase):
         self.assertFalse(flagged("README.md"), "a shipped file must not be flagged")
 
     def test_05_skill_links_and_anchors_resolve(self):
-        self.assertGreaterEqual(len(SKILL_DOCS), 30, f"expected >= 30 skill docs, found {len(SKILL_DOCS)}")
+        files = json.loads((REPO / "skill-manifest.json").read_text(encoding="utf-8"))["files"]
+        self.assertEqual({p.relative_to(REPO).as_posix() for p in SKILL_DOCS},
+                         {name for name in files if name.endswith(".md")})
+        entries = [p for p in SKILL_DOCS if p.name == "SKILL.md"]
+        self.assertEqual(len(entries), 7)
+        for entry in entries:
+            linked = {(entry.parent / url.split("#")[0]).resolve() for url, _ in links(entry)
+                      if url.startswith(("references/", "templates/"))}
+            assets = {doc for doc in SKILL_DOCS if entry.parent in doc.parents and doc != entry}
+            self.assertEqual(linked, assets, f"unreachable or missing resources for {entry.parent.name}")
         broken = []
         for doc in SKILL_DOCS:
             for target, _ in links(doc):
