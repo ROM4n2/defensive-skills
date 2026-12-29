@@ -3,7 +3,7 @@ name: dfs-review
 description: "Read-only semantic diff review, physical claim verification, or bounded 2-3 specialist audit before merge. Never edits code."
 license: MIT
 metadata:
-  version: 5.0.0
+  version: 5.1.0
   platforms: linux, macos, windows
   hermes:
     tags: [code-review, evaluator, read-only, verification, red-card, multi-domain-audit]

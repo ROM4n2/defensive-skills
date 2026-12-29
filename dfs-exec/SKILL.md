@@ -3,7 +3,7 @@ name: dfs-exec
 description: "Execute an already-locked contract (from dfs-plan) or a pure behavior-preserving refactor with minimal diff, test-first RED->GREEN, and bare `dfs-cli run` receipts. Not for unsettled specs or unlocalized bugs."
 license: MIT
 metadata:
-  version: 5.0.0
+  version: 5.1.0
   platforms: linux, macos, windows
   hermes:
     tags: [execution, tdd, refactoring, warm-loop, orchestration]

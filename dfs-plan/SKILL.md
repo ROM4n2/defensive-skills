@@ -3,7 +3,7 @@ name: dfs-plan
 description: "Lock an implementation contract before editing when the outcome is settled but interfaces, risk, or coordination need planning. Sized by risk, not file count."
 license: MIT
 metadata:
-  version: 5.0.0
+  version: 5.1.0
   platforms: linux, macos, windows
   hermes:
     tags: [planning, contract, repo-audit, milestones, test-targets]

@@ -3,7 +3,7 @@ name: dfs-interview
 description: "Explicit read-only 1v1 technical interview drill and system-design defense: one question per turn, adaptive difficulty, 4-dimension radar scorecard."
 license: MIT
 metadata:
-  version: 5.0.0
+  version: 5.1.0
   platforms: linux, macos, windows
   hermes:
     tags: [interview, technical-defense, socratic, system-design, drill]

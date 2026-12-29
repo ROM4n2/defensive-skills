@@ -3,7 +3,7 @@ name: dfs-spec
 description: "Reframe or sharpen fuzzy problems, settle behavior or architecture trade-offs, run evidence-graded research, or record an ADR before planning. Not for UI/visual design."
 license: MIT
 metadata:
-  version: 5.0.0
+  version: 5.1.0
   platforms: linux, macos, windows
   hermes:
     tags: [spec, requirements, framing, architecture, trade-offs, research, adr, dual-lens]

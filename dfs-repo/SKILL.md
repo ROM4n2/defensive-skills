@@ -3,7 +3,7 @@ name: dfs-repo
 description: "Explicit repository governance: install chained anti-leak hooks (overlay or owned), map codebases into .dfs/repo-map.md, prune worktrees safely, or codify 0-token gates."
 license: MIT
 metadata:
-  version: 5.0.0
+  version: 5.1.0
   platforms: linux, macos, windows
   hermes:
     tags: [repo-governance, hooks, anti-leak, onboarding, worktree-maintenance, mechanical-gates]
