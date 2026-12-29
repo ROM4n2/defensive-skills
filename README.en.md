@@ -2,12 +2,12 @@
 
 [简体中文](README.md) · **English**
 
-[![Latest release](https://img.shields.io/badge/version-v5.1.0-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases)
+[![Latest release](https://img.shields.io/badge/version-v6.0.0-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
 Seven on-demand engineering skills for coding agents. **Clear, low-risk work with an existing reliable check can proceed without loading a skill.** Host permissions and repository gates still apply.
 
-This branch describes the seven-skill candidate. The badge links to the published release. Older host rules may still require skill loading or repeated checks. Installing the pack leaves those rules in place.
+Older host rules may still require skill loading or repeated checks. Installing the pack leaves those rules in place.
 
 ## When a skill helps
 

@@ -1,19 +1,19 @@
 {
   "files": {
-    "dfs-debug/SKILL.md": "bb21b1c60bf4cc17299ffe043a1362d99604f6375008b5e99a7fd51ea2987cce",
+    "dfs-debug/SKILL.md": "dffa0a102647c02f6fdfaf204eaddcf01b6c2f2924d78ddf373867d215a0d658",
     "dfs-debug/references/incident.md": "acbc5e612523350e5981fb4982ad26c6c58c28fa22438e47eb6e00ec8424632d",
     "dfs-debug/references/perf.md": "c866f13fee200b9b5d6c4d53a24428ac61d57070d3180c2e981daeaf1e51883c",
-    "dfs-exec/SKILL.md": "7a3e5b90c47c9bc3abf01d85a2dbffd0c5fdf9b8cf4bdf62b8f2a2f53aae2076",
+    "dfs-exec/SKILL.md": "b3bd7ac830e900948e6133539f691ea59fa20e18847a145e1ccc978319b0f360",
     "dfs-exec/references/tdd.md": "2ca26e5801fdb73962c0472cdfa5e8d6d286af7bb7b13761053cf5da9657d678",
-    "dfs-handoff/SKILL.md": "9e5ef13867452a60712a652a43cf958071ab43d72387934983ce26dee7a31268",
-    "dfs-repo/SKILL.md": "aaa8f57469ec03c7940efa3c388068bc9601191827b5f7ea9d7c4a5f3ca2ab7e",
+    "dfs-handoff/SKILL.md": "86d90be9fa04dd4274b5a286726d25ed64645c3fe601b7056936ee50cfcb6638",
+    "dfs-repo/SKILL.md": "105f1f56aadb396ecc1232ef659c28428f7d5f2b10b528c95bdc6630c394a05a",
     "dfs-repo/references/bootstrap.md": "396c1b868f22b6359f0228bd6a3874eb369368a4892362e33081fee654facf46",
     "dfs-repo/references/gate.md": "266cb439f464cfbe8d082be6e6508618f158d76abb5247f8a1002801b1219ffd",
-    "dfs-review/SKILL.md": "b9eb5cdac5fccba0fa32b19447dffee2ded48e9fd8c4903d667ef2267190938e",
+    "dfs-review/SKILL.md": "81a85578cc5cfc7f1600bf30b5ef8e62f475007e3828ea7a0035af5f3c3b7c11",
     "dfs-review/references/acceptance.md": "90b5d32795f2f08a4d299e102ca6d5e7d61568c32fdd8122d60ee24b0efd272d",
-    "dfs-ship/SKILL.md": "fb7f93303821576edeac1e6a0ecf98f4ae33e9a4f92dd9999afb5826a7cbe169",
+    "dfs-ship/SKILL.md": "77090c3d896bdbf56939d72e174348304d475433690aac12bf0f38ccf7d0532a",
     "dfs-ship/references/migrate.md": "eb2b0d1ac07073a5bcac20faec761b31bf419fa32c260d71e092a624047628e5",
-    "dfs-spec/SKILL.md": "7da3d80a7cde3f0db59470434d31dfa606b793cfad3ef034ce12a13ce769645a",
+    "dfs-spec/SKILL.md": "2629b17f77ddf8c90774ed7d1f48da8f7bb6a93db1b79946f6f827fb3536f1ea",
     "dfs-spec/references/research.md": "e8ab081a4c4cc7825aa7666dafb0f819b4ac52a90686e04c48bb029dd47c9579"
   },
   "schema": 1

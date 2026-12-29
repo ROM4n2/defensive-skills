@@ -2,12 +2,12 @@
 
 **简体中文** · [English](README.en.md)
 
-[![Latest release](https://img.shields.io/badge/version-v5.1.0-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases)
+[![Latest release](https://img.shields.io/badge/version-v6.0.0-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
 DFS 为编码 Agent 提供七个按需加载的工程技能。**目标清楚、风险低、已有可靠验证方法的小改动，可以直接完成。** 宿主权限和仓库门禁始终适用。
 
-本分支描述七技能候选包。上方徽章指向已发布版本。旧版全局规则可能仍要求加载技能或重复验证，安装本包不会修改这些规则。
+旧版全局规则可能仍要求加载技能或重复验证，安装本包不会修改这些规则。
 
 ## 哪些时候值得加载
 

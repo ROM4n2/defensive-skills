@@ -3,7 +3,7 @@ name: dfs-ship
 description: "Assess or perform a requested dependency upgrade, data migration or release. Skip choosing a new library, drafting release notes alone and routine implementation."
 license: MIT
 metadata:
-  version: 5.1.0
+  version: 6.0.0
   platforms: linux, macos, windows
 ---
 

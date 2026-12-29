@@ -3,7 +3,7 @@ name: dfs-handoff
 description: "Save or resume engineering work across sessions when explicitly requested. Skip ordinary progress updates, chat summaries and end-of-turn reporting."
 license: MIT
 metadata:
-  version: 5.1.0
+  version: 6.0.0
   platforms: linux, macos, windows
 ---
 

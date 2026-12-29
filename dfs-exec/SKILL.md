@@ -3,7 +3,7 @@ name: dfs-exec
 description: "Plan implementation for a settled goal, coordinate changes across boundaries, or execute an approved plan. Keep plan-only requests read-only. Skip routine edits and unresolved design choices."
 license: MIT
 metadata:
-  version: 5.1.0
+  version: 6.0.0
   platforms: linux, macos, windows
 ---
 
