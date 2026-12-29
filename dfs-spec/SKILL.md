@@ -1,12 +1,12 @@
 ---
 name: dfs-spec
-description: "Settle unresolved behavior or architecture trade-offs, run evidence-graded research, or record an ADR before planning. Not for UI/visual design."
+description: "Reframe or sharpen fuzzy problems, settle behavior or architecture trade-offs, run evidence-graded research, or record an ADR before planning. Not for UI/visual design."
 license: MIT
 metadata:
   version: 5.0.0
   platforms: linux, macos, windows
   hermes:
-    tags: [spec, requirements, architecture, trade-offs, research, adr, dual-lens]
+    tags: [spec, requirements, framing, architecture, trade-offs, research, adr, dual-lens]
     related_skills: [dfs-plan, dfs-review, dfs-debug]
     mcp_tools: [context7, fetch]
 ---
@@ -33,6 +33,7 @@ Select the lightest mode that matches the input and load its reference on demand
 
 | Input Signal | Mode | Reference / Template | Deliverable |
 |---|---|---|---|
+| Colloquial/unfamiliar problem needing expert vocabulary, or shallow ask needing depth without scope creep | **Frame** (Reframe / Sharpen) | [references/frame.md](references/frame.md) | Framed Problem Brief (canonical terms, external oracle, empirical vs preference split) |
 | Fuzzy idea, new feature, or feasibility spike | **Spark** (Spike / Bounded / Architectural) | [references/spark.md](references/spark.md) | 2–3 sentence probe plan, chat design, or `docs/specs/YYYY-MM-DD-<topic>-design.md` |
 | Existing proposal needing adversarial trade-off stress-test | **Grill** (Lightweight Trade-Off vs Watershed ADR) | [references/grill.md](references/grill.md) | In-chat `-> Recommended` consensus (Lightweight) or numbered MADR (Watershed) |
 | Unknown library, API, spec, or comparative tech survey | **Research** (Evidence-Graded Retrieval) | [references/research.md](references/research.md) | Graded Research Brief (`A`/`B`/`C`/`UNVERIFIED` + locators) |
@@ -71,6 +72,7 @@ Once the user approves the spec, grill consensus, or ADR:
 | *"The idea is obvious; I'll jump straight to scaffolding code."* | Speculative architecture and misaligned rework. | Stop before coding; obtain explicit human approval first. |
 | *"I'll dump 10 architectural questions at once to be thorough."* | Cognitive overload produces superficial answers. | Frontier Protocol: ask 1–2 numbered questions per round with `-> Recommended`. |
 | *"I'll skip proposing a recommendation to stay neutral."* | Decision paralysis; wastes human review cycles. | Always state a concrete `-> Recommended` option backed by YAGNI. |
+| *"I'll ask the human to pick between two measurable technical options instead of testing them."* | Forces blind guessing on empirical questions and wastes human review cycles. | Separate empirical forks (Spike/prototype with observed data) from preference choices; ask humans only what experiments cannot settle. |
 | *"It's one line, so I can implement a permission or gate change without a plan."* | A small diff can change who is authorized or what evidence CI accepts. | Use `dfs-plan` for contract-sensitive changes, regardless of diff size. |
 | *"I remember this library API / last ADR number without checking."* | API drift, fabricated claims, and ADR numbering collisions. | Verify APIs via `context7`/`fetch` (Tier A) and scan `docs/adr/` on disk for `NNNN`. |
 | *"We can skip the ADR or leave edge cases TBD for coding."* | Decision evaporation and mid-implementation blocking bugs. | Watershed ADR grills MUST write `docs/adr/NNNN-*.md` with at least one discarded option and negative consequence; zero `TODO`/`TBD`. |
@@ -79,6 +81,7 @@ Once the user approves the spec, grill consensus, or ADR:
 
 ## Checkable Completion Criterion
 
+- **Frame**: Raw files/input inspected; every cited term/prior-art link verified or cut (zero padded citations); external verification oracle named; empirical forks separated from human preference choices; Framed Problem Brief ends with an explicit next route.
 - **Spark**: Classification announced (Spike / Bounded / Architectural); zero `TODO`/`TBD` in deliverable; explicit human approval recorded; contract-sensitive or coordinated work handed off to `dfs-plan`.
 - **Grill**: Lightweight Trade-Off closes with explicit user-confirmed `-> Recommended` choice in chat; Watershed ADR closes with all 4 Known Defect Classes addressed and a numbered MADR written to `docs/adr/NNNN-<slug>.md`.
 - **Research**: Every claim graded `A`/`B`/`C` with locator + version/date pin, or explicitly marked `UNVERIFIED` with blocker; conflicts reported verbatim.

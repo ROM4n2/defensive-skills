@@ -128,7 +128,7 @@ dfs-cli check --mode ci
 | `dfs-repo` | Repository governance: overlay hook installation, codebase mapping, worktree pruning, and gate codification. |
 | `dfs-review` | Strictly read-only semantic diff review, physical claim verification, and test-authenticity audit. |
 | `dfs-ship` | Zero-downtime migrations (5-pattern DDL self-audit), dependency upgrade risk analysis, and semantic releases. |
-| `dfs-spec` | Requirements clarification, architecture trade-off stress-testing, external research, and ADRs. |
+| `dfs-spec` | Problem framing/sharpening, requirements clarification, architecture trade-off stress-testing, external research, and ADRs. |
 
 ---
 

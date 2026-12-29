@@ -30,10 +30,11 @@
     "dfs-ship/references/migrate.md": "e3fcc91336fc972d2c6af4642bcb89f13b8a8497e54a8d8c220a75696173fe16",
     "dfs-ship/references/release.md": "1eeacc09d48fef35560c7d3690f039a7e925fc333a7c8bbdfb75936160b4c593",
     "dfs-ship/references/upgrade.md": "ca7cc14cf9866cb0593194c6033b48d0c773f4577ff69f1e971b31f1a94bb068",
-    "dfs-spec/SKILL.md": "44facacc1d01ccadd60503c4b305cc9ce3672eb41e9f1ec6ee3f0e9ce766e0d0",
-    "dfs-spec/references/grill.md": "afa5fafa67384784a8fd83c7fa938f0b0ae119aec6b40c4435df2f273b521a75",
+    "dfs-spec/SKILL.md": "1703454d11403baf861ce982a1f70d223d439f6cbe0f7321326537eabc500e49",
+    "dfs-spec/references/frame.md": "3bf1b2bbe130eaa92c2a05cc26b87455ec544e8111ef4590f936e4f7b5e5e76c",
+    "dfs-spec/references/grill.md": "40590b39ff134b1f8655a7e9aeab6056d0783d42f0334699c2a188276b89b217",
     "dfs-spec/references/research.md": "e4c4d5044feb7ba9b53deb309c51b9fd0b72b43a7c7fd735cb17ac73088c9d58",
-    "dfs-spec/references/spark.md": "f3b4469ce2dd67d1c57c72d325a24974ee89bc731695c3df2341f1c580f58cde",
+    "dfs-spec/references/spark.md": "295c6dfe9df52a4aa365aad5d8a5f9a536c0106bb6bfa3f1b6639060a62f983e",
     "dfs-spec/templates/adr-template.md": "7e94e61bf5e5f4c9dfc63a039309a6b02878a7c2ce3f32973ef2475cd1dc2f1c"
   },
   "schema": 1

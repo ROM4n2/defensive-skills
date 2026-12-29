@@ -13,6 +13,7 @@ Classify upfront and announce before doing heavy work:
 - **Spike** (feasibility / cost question): Present a 2–3 sentence probe plan, get user nod, investigate, and report recommendation (no spec document).
 - **Bounded** (small, self-contained behavior): Clarify open questions, present a 2–3 paragraph design in chat, get approval. After approval, use [the risk routing table](../../dfs-plan/SKILL.md#choose-the-entry-by-risk-and-scope) to decide whether implementation needs a locked contract.
 - **Architectural** (new subsystem, cross-layer contract, schema, or irreversible choice): Execute Phases 2–5 in full.
+- If the problem is colloquially framed or shallowly scoped, run [Frame Mode](frame.md) first so sizing rests on the right problem class and verification oracle.
 
 ### Phase 2: Codebase & Primary Docs Grounding
 1. Inspect existing repository modules, manifest dependencies, and standard library capabilities before inventing abstractions.
@@ -92,6 +93,7 @@ When designing an AI agent, CLI/runtime harness, or retrieval pipeline, enforce 
 ## 5. Test Strategy
 - **Unit & Contract Tests**: {Core behaviors and boundary extremes}
 - **Integration Scenarios**: {End-to-end flows}
+- **External Verification Oracle**: {Objective check independent of author/agent opinion — reference impl, differential test, RFC vector, trace replay, or benchmark baseline}
 - **Verification Commands**: {Exact CLI commands}
 
 ## 6. Fog of War & Out of Scope

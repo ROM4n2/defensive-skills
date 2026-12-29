@@ -79,6 +79,8 @@ Every Watershed ADR grill MUST interrogate these four defect classes (each previ
 
 ## 5. Stage 3: Frontier Round Protocol
 
+- **Empirical vs. Preference Gate**: Before putting a fork into a Frontier Round, check whether a cheap experiment, prototype, or benchmark can settle it. Route measurable technical forks to a Spike/probe and return with observed evidence rather than asking the human to guess; reserve Frontier questions for product, preference, UX, or risk-tolerance decisions that no experiment can settle.
+
 For the first round, ask what core value is lost if omitted and whether deletion or deferral beats adding scope; synthesize findings into **1–2 tight numbered decisions per round**:
 
 ```markdown
