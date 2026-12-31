@@ -3,7 +3,7 @@ name: dfs-repo
 description: "Use for explicit repository governance, hook design or installation, onboarding maps and worktree maintenance. Skip ordinary code exploration and diagnosis of a failing job."
 license: MIT
 metadata:
-  version: 6.0.1
+  version: 6.0.2
   platforms: linux, macos, windows
 ---
 

@@ -3,7 +3,7 @@ name: dfs-review
 description: "Review an existing change, design, finding or acceptance claim read-only. Check concrete risks and evidence. Skip routine explanations, mock interviews and requests to apply known edits."
 license: MIT
 metadata:
-  version: 6.0.1
+  version: 6.0.2
   platforms: linux, macos, windows
 ---
 
