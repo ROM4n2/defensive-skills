@@ -3,7 +3,7 @@ name: dfs-debug
 description: "Diagnose a failure, intermittent bug, incident or performance regression when the cause or proof is unclear. Skip known local fixes with decisive coverage and questions about intended behavior."
 license: MIT
 metadata:
-  version: 6.0.0
+  version: 6.0.1
   platforms: linux, macos, windows
 ---
 

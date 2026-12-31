@@ -2,7 +2,7 @@
 
 **简体中文** · [English](README.en.md)
 
-[![Latest release](https://img.shields.io/badge/version-v6.0.0-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases)
+[![Latest release](https://img.shields.io/badge/version-v6.0.1-blue?style=flat-square)](https://github.com/ROM4n2/defensive-skills/releases)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
 DFS 为编码 Agent 提供七个按需加载的工程技能。**目标清楚、风险低、已有可靠验证方法的小改动，可以直接完成。** 宿主权限和仓库门禁始终适用。
