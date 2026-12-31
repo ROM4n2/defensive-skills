@@ -15,7 +15,7 @@ Check the current branch, HEAD, worktree and uncommitted changes. Distinguish co
 
 Leave the shortest useful path back to the work. Point to the existing plan or evidence instead of copying it. Include the first unfinished action, any unresolved dependency and what would settle it. Mark gaps in local verification and independent acceptance separately. Keep secrets and personal paths out of the handoff.
 
-Use the requested destination or the repository's existing private convention. For a DFS file, confirm `.dfs/handoff.md` is excluded and untracked. When available, `dfs-cli handoff rotate` preserves the prior breakpoint. Retain the generated header when writing the new body and use `dfs-cli handoff verify` to check file identity and exclusion. This checks the handoff, not the product.
+Use the requested destination or the repository's existing private convention. For a DFS file, confirm `.dfs/handoff.md` is excluded and untracked. When available, run `dfs-cli handoff rotate` strictly after the final commit, checkout or merge so the generated frontmatter binds to the current branch and HEAD while preserving the prior breakpoint. Retain the generated header when writing the new body and run `dfs-cli handoff verify` to check file identity, freshness and exclusion. This checks the handoff, not the product.
 
 ## Resume
 
