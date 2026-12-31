@@ -19,6 +19,15 @@ Check the actual producer, consumer and existing verification path before promis
 
 For example, cancellation behavior is agreed but the adapter might replay a terminal event after reconnect. Implement and test the existing event path first. Replay a disconnect after the final write. If the store already deduplicates by event identity, reuse it. If duplicates survive, address that write boundary before rollout. Either way, client rendering work can proceed against the agreed terminal state.
 
+## Before authoring new files, types or packages
+
+Confirm four checks in the plan or before creating new code:
+
+- **SDK built-ins.** Check primitives already provided by the active UI or runtime SDK before writing custom widgets, matchers, dialogs or routing helpers.
+- **Repository reuse.** Check existing lower-layer shared utilities and any repository reuse index; place shared helpers in their owning layer instead of duplicating them across features or batches.
+- **Mature OSS fit.** For non-trivial reusable logic with no SDK or local fit, evaluate an established, permissively licensed library and request approval before adding a dependency rather than hand-rolling a replacement.
+- **Domain naming.** Name every new file, package, test module and exported type for a cohesive domain responsibility rather than a chronological sprint, milestone or wave label (such as `wave_*`, `mN_*` or `*_ux`).
+
 ## Execute against the acceptance goal
 
 Follow the approved scope. Reuse working adapters, tests and relevant results. When an assumption fails, distinguish a local implementation choice from a change to the user's promise. Resolve the former locally. Surface the latter before committing to it.
