@@ -3,7 +3,7 @@ name: dfs-spec
 description: "Clarify an ambiguous outcome, weigh a design or risk, or decide what to reuse before building. Skip one-off API lookups and implementation sequencing for settled goals."
 license: MIT
 metadata:
-  version: 6.0.2
+  version: 6.0.3
   platforms: linux, macos, windows
 ---
 
