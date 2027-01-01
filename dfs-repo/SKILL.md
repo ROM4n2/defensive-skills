@@ -17,7 +17,7 @@ For onboarding, trace a representative change from entry point to owning module,
 
 ## Install or change enforcement
 
-Find the actual enforcement point, configuration and current hook owner. For DFS wiring see [installation and host behavior](references/bootstrap.md). For a new rule or architecture gate see [gate design and proof](references/gate.md). When CI, a lockfile or configuration is the approved target, protect unrelated checks and follow applicable authorization rules.
+Find the actual enforcement point, configuration and current hook owner. For DFS wiring see [installation and host behavior](references/bootstrap.md). For a new rule or architecture gate see [gate design, proof and prose retirement](references/gate.md). When CI, a lockfile or configuration is the approved target, protect unrelated checks and follow applicable authorization rules.
 
 ## Maintain worktrees
 

@@ -19,3 +19,13 @@ Enforce recurring structural invariants inside the repository's normal test suit
 | Single-owner security and utility logic | Designate one owning lower-layer package for sensitive or shared primitives (redaction patterns, sanitizers, auth/crypto helpers); fail when UI or outer layers declare parallel definitions or invoke forbidden raw primitives outside that owner. | Place a duplicate helper or raw primitive call in a UI fixture and verify it fails while an import from the owning package passes. Track pre-existing sites in a shrinking baseline and fail on any new site. |
 
 Treat a baseline or allowlist as read-only during unrelated feature work: resolving one entry should shrink it, and adding an entry requires explicit review rather than silent suppression.
+
+## Retire prose once a gate holds
+
+Audit existing agent-facing text (`AGENTS.md`, `CLAUDE.md`, rules and docs) claim-by-claim rather than file-by-file. Classify each claim into one of three buckets:
+
+1. **Restates code, types, or existing lints**: delete it immediately.
+2. **Mechanically enforceable**: convert it into a type, a lint whose error message names the replacement, or a test. Verify the new check fails on a real violation, then **delete the replaced prose** so the rule has one owner (never leave duplicate prose beside a passing gate).
+3. **Irreducible judgment or operational/security policy**: keep it concise in always-on root files and move task-specific runbooks or SOPs to on-demand skills or references.
+
+Never delete an operational, runtime or security guardrail before real enforcing code exists and passes verification.
